@@ -24,3 +24,4 @@ This repository contains tests for testing the UI.
 
 ### To run tests:
 ` pytest tests\test.py `
+

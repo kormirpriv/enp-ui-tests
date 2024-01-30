@@ -1,6 +1,8 @@
 import os
+import time
 import pytest
 from playwright.async_api import async_playwright
+from playwright.sync_api import sync_playwright
 import time
 import random
 import asyncio
@@ -64,6 +66,65 @@ async def test_items_on_list():
         ), "Number of items on Fleet list does not match truck-list-count-label"
 
     await browser.close()
+
+
+@pytest.mark.asyncio
+async def test_run_assignment():
+    """
+    TC - 10525
+    Given: Logged user in UI in Fleet view
+    When: User picks any carrier from filter "Carriers"
+    And: From the given fleet choose a truck and use on it 'Run Assignments' for any time horizon
+    Then: Run assignment works after applying filter
+    """
+    async with async_playwright() as p:
+        chromium = p.chromium
+        browser = await chromium.launch(headless=False)
+        page = await browser.new_page()
+        host = os.environ.get("HOST")
+        await page.goto(host)
+
+        await page.get_by_role("button", name="Carriers").click()
+        carriers_locator = ".PrivateSwitchBase-input.css-1m9pwf3"
+        carriers = await page.locator(carriers_locator).all()
+
+        truck_list_test_id = "truck-list-container"
+        truck_test_id = "truck-name"
+
+        p_assignmt_locator = "assignment-possible"
+        no_assigments_locator = ".MuiBox-root.css-1svj9sf"
+        manifest_table_id = "truck-manifest-table"
+
+        for carrier in carriers:
+            await carrier.check()
+            await page.get_by_role("button", name="Apply").click()
+            time.sleep(1)
+
+            await page.wait_for_selector(f'[data-testid="{truck_list_test_id}"]')
+            parent_div_locator = page.locator(f'[data-testid="{truck_list_test_id}"]')
+            truck = parent_div_locator.get_by_test_id(truck_test_id).nth(0)
+            await truck.click()
+
+            await page.get_by_role("button", name="Run Assignments").click()
+            await page.get_by_label('Next 3 days').click()
+            await page.get_by_role("button", name="Apply").click()
+            time.sleep(1)
+            assert not await page.get_by_role("button", name="Apply").is_visible()
+            time.sleep(1)
+            assert await page.get_by_test_id(manifest_table_id).is_visible()
+
+            possible_assignments = await page.get_by_test_id(p_assignmt_locator).count()
+
+            if possible_assignments == 0:
+                assert await page.locator(no_assigments_locator).is_visible()
+            else:
+                assert not page.locator(no_assigments_locator).is_visible()
+
+            await page.get_by_role("button", name="Truck").click()
+            await page.get_by_role("button", name="Carriers").click()
+            time.sleep(1)
+            await carrier.uncheck()
+            time.sleep(1)
 
 @pytest.mark.asyncio
 async def test_pin_on_map():
