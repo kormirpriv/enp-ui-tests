@@ -8,6 +8,7 @@ import random
 import asyncio
 import pytest_asyncio
 
+HOST='http://localhost:3000/'
 
 @pytest.mark.asyncio
 async def test_items_on_list():
@@ -21,10 +22,9 @@ async def test_items_on_list():
 
     async with async_playwright() as p:
         chromium = p.chromium
-        browser = await chromium.launch(headless=False)
+        browser = await chromium.launch(headless=True)
         page = await browser.new_page()
-        host = os.environ.get("HOST")
-        await page.goto(host)
+        await page.goto(HOST)
 
         time.sleep(5)
 
@@ -79,10 +79,9 @@ async def test_run_assignment():
     """
     async with async_playwright() as p:
         chromium = p.chromium
-        browser = await chromium.launch(headless=False)
+        browser = await chromium.launch(headless=True)
         page = await browser.new_page()
-        host = os.environ.get("HOST")
-        await page.goto(host)
+        await page.goto(HOST)
 
         await page.get_by_role("button", name="Carriers").click()
         carriers_locator = ".PrivateSwitchBase-input.css-1m9pwf3"
@@ -138,11 +137,10 @@ async def test_pin_on_map():
 
     async with async_playwright() as p:
         chromium = p.chromium
-        browser = await chromium.launch(headless=False)
+        browser = await chromium.launch(headless=True)
         context = await browser.new_context()
         page = await context.new_page()
-        host = os.environ.get("HOST")
-        await page.goto(host)
+        await page.goto(HOST)
 
         await page.wait_for_selector("div.icon.truck-map-pin-icon.with-truck")
         pane = page.locator("div.icon.truck-map-pin-icon.with-truck")
