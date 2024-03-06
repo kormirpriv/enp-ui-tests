@@ -56,7 +56,6 @@ jobs:
           docker run -d --env=NGINX_DISABLE_SSL=true --env=REACT_APP_SKIP_MSAL_AUTH=true --env=REACT_APP_BASE_URL=http://localhost:3100/api/ --env=REACT_APP_VERSION=v0.0.6 --env=REACT_APP_ENV=development --env=REACT_APP_TEST_MODE=true -p 3000:80 ghcr.io/mcl-enru/eno-ui:${{ steps.read-version.outputs.version }}
       - name: Run tests
         run: |
-          docker ps
           playwright install
-          python -m pytest -v -s tests/test.py
+          python -m pytest -v -s tests/test.py -n auto
         
