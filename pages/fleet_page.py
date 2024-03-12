@@ -24,11 +24,14 @@ class FleetPage(BasePage):
             "header_button_all-filters_truck-utilization_option_high-utilization"
         )
         self.all_filters_button = "header_button_all-filters"
-        self.layers_button_button = "header_button_layers-panel"
+        self.layers_button = "header_button_layers-panel"
         self.settings_button = "SettingsIcon"
         self.close_button_id = "CloseIcon"
         self.truck_pins_list_id = "div.icon.truck-map-pin-icon.with-truck"
         self.leaflet_pane = '[class="leaflet-pane leaflet-marker-pane"]'
+        self.layers_panel_fleet_button = "layers-panel_switch_fleet"
+        self.layers_panel_freight_button = "layers-panel_switch_my-freight"
+        self.layers_panel_apply_button = "layers-panel_button_apply"
 
     def click_fleet(self):
         self.page.get_by_test_id(self.fleet_button)
@@ -59,8 +62,20 @@ class FleetPage(BasePage):
             f".leaflet-pane.leaflet-marker-pane > div:nth-child({i})"
         )
 
+    def layers_panel(self):
+        return self.page.get_by_test_id(self.layers_button)
 
-class ManifestTable(FleetPage):
+    def layer_panel_fleet(self):
+        return self.page.get_by_test_id(self.layers_panel_fleet_button).get_by_role("checkbox")
+
+    def layer_panel_freight(self):
+        return self.page.get_by_test_id(self.layers_panel_freight_button).get_by_role("checkbox")
+
+    def layer_panel_apply(self):
+        return self.page.get_by_test_id(self.layers_panel_apply_button)
+
+
+class AssignmentTable(FleetPage):
 
     def __init__(self, page):
         super().__init__(page)
@@ -68,7 +83,7 @@ class ManifestTable(FleetPage):
         self.possible_assignment_id = "assignment-possible"
         self.no_assignment_id = "manifest-list-modal_label_no-assignments"
 
-    def manifest_table(self):
+    def assignment_table(self):
         self.page.wait_for_selector(f'[data-testid="{self.manifest_table_id}"]')
         return self.page.get_by_test_id(self.manifest_table_id)
 
@@ -93,7 +108,6 @@ class RunAssignment(FleetPage):
         return self.page.get_by_test_id(self.run_assignment_button)
 
     def three_days(self):
-        self.page.get_by_role("tab", name="Selected Truck").click()
         return self.page.get_by_text("Next 3 Days")
 
     def apply(self):

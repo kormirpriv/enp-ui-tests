@@ -57,5 +57,5 @@ jobs:
       - name: Run tests
         run: |
           playwright install
-          python -m pytest -v -s tests/test.py -n auto
+          python -m pytest -v -s tests/test.py -n 2
         
