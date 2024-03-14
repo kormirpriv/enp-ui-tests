@@ -4,6 +4,8 @@ from pages.fleet_page import *
 from pages.my_freight_page import *
 from playwright.sync_api import Page, sync_playwright
 import re
+from PIL import Image
+import io
 import time
 
 HOST = "http://localhost:3000/"
@@ -272,7 +274,7 @@ def test_freight_list_filtering(page: Page):
         print(end_range)
         page.wait_for_timeout(3000)
 
-        random_number = random.randint(start_range, end_range-1)
+        random_number = random.randint(start_range, end_range - 1)
         page.wait_for_timeout(3000)
         city = origin_city_list[random_number]
         city.click()
@@ -291,9 +293,9 @@ def test_freight_list_filtering(page: Page):
         all_filters.apply().click()
         all_filters.close().click()
 
+
 @pytest.mark.xdist_group(name="group2")
 def test_filtering_by_status(page: Page):
-
     """
     TC - 13651
     Given: Logged user in UI in My Freight view
@@ -326,7 +328,7 @@ def test_filtering_by_status(page: Page):
         "P - Pending",
         "U - Unassigned",
     ]
-    status = random.randint(0, len(statuses_list)-1)
+    status = random.randint(0, len(statuses_list) - 1)
     page.wait_for_timeout(3000)
     page.get_by_label(statuses_list[status]).check()
 
@@ -383,9 +385,9 @@ def test_filtering_by_status(page: Page):
 
             freight.close_freight_detail().click()
 
+
 @pytest.mark.xdist_group(name="group3")
 def test_filtering_by_id(page: Page):
-
     """
     TC - 13652
     Given: Logged user in UI in My Freight view
@@ -418,7 +420,7 @@ def test_filtering_by_id(page: Page):
     start_range = 2
     end_range = len(manifest_id_list)
 
-    random_number = random.randint(start_range, end_range -1 )
+    random_number = random.randint(start_range, end_range - 1)
 
     manifest = page.get_by_role("option").nth(random_number).text_content()
     page.get_by_role("option").nth(random_number).click()
@@ -477,9 +479,9 @@ def test_filtering_by_id(page: Page):
 
             freight.close_freight_detail().click()
 
+
 @pytest.mark.xdist_group(name="group1")
 def test_filtering_by_weight_length(page: Page):
-
     """
     TC - 13653
     Given: Logged user in UI in My Freight view
@@ -589,3 +591,36 @@ def test_filtering_by_weight_length(page: Page):
 
             freight.close_freight_detail().click()
 
+
+def test_legend_icons(page: Page, assert_snapshot):
+    """
+    TC - 13729
+    Given: Logged user in UI in Fleet view
+    When: User clicks on map legend icon
+    Then: Map legend will appear
+
+    """
+
+    fleet = FleetPage(page)
+    fleet.navigate()
+    fleet.legend_button().click()
+
+    page.mouse.move(1000, 250)
+
+    for i in range(7):
+        legend = fleet.legend_tab().screenshot()
+        image = Image.open(io.BytesIO(legend))
+
+        width, height = image.size
+        left = 10
+        top = 10
+        right = width - 10
+        bottom = height - 10
+        cropped_image = image.crop((left, top, right, bottom))
+        cropped_buffer = io.BytesIO()
+        cropped_image.save(cropped_buffer, format="PNG")
+        cropped_image_bytes = cropped_buffer.getvalue()
+        assert_snapshot(cropped_image_bytes, f"legend_icons/legend_{i}.png")
+        page.mouse.move(1000, 250)
+        page.mouse.wheel(0, 350)
+        page.wait_for_timeout(3000)

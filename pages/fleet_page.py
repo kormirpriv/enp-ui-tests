@@ -32,6 +32,8 @@ class FleetPage(BasePage):
         self.layers_panel_fleet_button = "layers-panel_switch_fleet"
         self.layers_panel_freight_button = "layers-panel_switch_my-freight"
         self.layers_panel_apply_button = "layers-panel_button_apply"
+        self.legend_button_id = ".leaflet-control > .MuiButtonBase-root"
+        self.legend_tab_id = '[class="css-0 MuiPopper-root"]'
 
     def click_fleet(self):
         self.page.get_by_test_id(self.fleet_button)
@@ -73,6 +75,12 @@ class FleetPage(BasePage):
 
     def layer_panel_apply(self):
         return self.page.get_by_test_id(self.layers_panel_apply_button)
+
+    def legend_button(self):
+        return self.page.locator(self.legend_button_id)
+
+    def legend_tab(self):
+        return self.page.locator(self.legend_tab_id)
 
 
 class AssignmentTable(FleetPage):
