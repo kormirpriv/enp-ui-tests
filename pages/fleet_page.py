@@ -7,7 +7,7 @@ class FleetPage(BasePage):
     def __init__(self, page):
         super().__init__(page)
         self.count_test_id = "truck-list-count-label"
-        self.fleet_button = "header_button_fleet"
+        self.fleet_button_id = "header_button_fleet"
         self.fleet_list_id = "truck-list-container"
         self.truck_list_test_id = "truck-list-container"
         self.truck_test_id = "truck-name"
@@ -24,14 +24,15 @@ class FleetPage(BasePage):
         )
         self.all_filters_button = "header_button_all-filters"
         self.settings_button = "SettingsIcon"
-        self.close_button_id = "CloseIcon"
+        self.close_button_id = "header_button_close"
         self.truck_pins_list_id = "div.icon.truck-map-pin-icon.with-truck"
         self.leaflet_pane = '[class="leaflet-pane leaflet-marker-pane"]'
         self.legend_button_id = ".leaflet-control > .MuiButtonBase-root"
         self.legend_tab_id = '[class="css-0 MuiPopper-root"]'
+        self.is_critical_button_id = "header_button_is-critical"
 
-    def click_fleet(self):
-        self.page.get_by_test_id(self.fleet_button)
+    def fleet_button(self):
+        self.page.get_by_test_id(self.fleet_button_id)
 
     def fleet_list(self):
         element_ = self.page.get_by_test_id(self.truck_list_test_id)
@@ -60,7 +61,6 @@ class FleetPage(BasePage):
         )
 
     def layers_panel(self):
-        #return self.page.get_by_test_id(self.layers_button)
         return self.page.get_by_role("button", name="1", exact=True)
 
     def layer_panel_fleet(self):
@@ -82,30 +82,66 @@ class FleetPage(BasePage):
     def freight(self):
         return self.page.get_by_role("button", name="Freight", exact=True)
 
+    def close_(self):
+        return self.page.get_by_test_id(self.close_button_id)
+
+    def is_critical(self):
+        return self.page.get_by_test_id(self.is_critical_button_id)
+
 
 class AssignmentTable(FleetPage):
 
     def __init__(self, page):
         super().__init__(page)
-        self.manifest_table_id = "truck-manifest-table"
+        self.assignment_table_id = "truck-manifest-table"
         self.possible_assignment_id = "assignment-possible"
         self.no_assignment_id = "manifest-list-modal_label_no-assignments"
         self.actual_assignment_id = "assignment-actual"
+        self.current_assignment_id = "assignment-current"
 
     def assignment_table(self):
-        self.page.wait_for_selector(f'[data-testid="{self.manifest_table_id}"]')
-        return self.page.get_by_test_id(self.manifest_table_id)
+        self.page.wait_for_selector(f'[data-testid="{self.assignment_table_id}"]')
+        return self.page.get_by_test_id(self.assignment_table_id)
 
     def possible_assignment(self):
         return self.page.get_by_test_id(self.possible_assignment_id)
 
-    # TODO
-    # make this using screencast assertions
     def no_assignment(self):
         return self.page.get_by_test_id(self.no_assignment_id)
 
     def actual_assignment(self):
         return self.page.get_by_test_id(self.actual_assignment_id)
+
+    def current_assignment(self):
+        return self.page.get_by_test_id(self.current_assignment_id)
+
+
+class ManifestTable(BasePage):
+    def __init__(self, page):
+        super().__init__(page)
+        self.manifest_status_id = "manifest-table_cell_status"
+        self.manifest_id = "manifest-table_cell_manifest-id"
+        self.length_of_haul_id = "manifest-table_cell_length-of-haul"
+        self.weight_id = "manifest-table_cell_weight"
+        self.critical_label = "Mark as Critical Load"
+
+    def manifest_status_list(self):
+        return self.page.get_by_test_id(self.manifest_status_id).all()
+
+    def next_page(self):
+        return self.page.get_by_label("Go to next page")
+
+    def manifest_list(self):
+        return self.page.get_by_test_id(self.manifest_id).locator(".mnfst").all()
+
+    def length_of_haul_list(self):
+        return self.page.get_by_test_id(self.length_of_haul_id).all()
+
+    def weight_list(self):
+        return self.page.get_by_test_id(self.weight_id).all()
+
+    def critical(self):
+        return self.page.get_by_label(self.critical_label)
 
 
 class RunAssignment(FleetPage):
@@ -125,6 +161,7 @@ class RunAssignment(FleetPage):
 
     def apply(self):
         return self.page.get_by_role("button", name="Apply")
+
 
 class Carriers(FleetPage):
 
@@ -224,7 +261,7 @@ class TruckDetails(BasePopup):
         self.popup_locator = page.locator("#truck-details-wrapper")
         self.current_assignment_id = "current-assignment-button"
         self.minimize_icon_id = "MinimizeIcon"
-        self.close_icon_id = "CloseIcon"
+        self.close_icon_id = "truck-details_button_close"
         super().__init__(page, popup_locator=self.popup_locator)
 
     def __str__(self):

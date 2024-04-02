@@ -1,3 +1,4 @@
+import time
 import pytest
 import random
 from pages.fleet_page import *
@@ -160,7 +161,8 @@ def test_pin_on_map(page: Page):
         page.wait_for_timeout(4000)
 
         if not truck_details.truck_details_popup().is_visible():
-            element_handle.click()
+            page.mouse.click(center_x, center_y)
+
         page.wait_for_timeout(4000)
         assert truck_details.truck_details_popup().is_visible()
 
@@ -242,7 +244,8 @@ def test_freight_list_filtering(page: Page):
     all_filters = FreightAllFilters(page)
 
     fleet.freight().click()
-    page.wait_for_timeout(5000)
+    page.wait_for_timeout(15000)
+
 
     all_pins = freight.freight_pin_list()
     page.wait_for_timeout(4000)
@@ -657,6 +660,92 @@ def test_actual_assignment(page):
         carriers.carriers_button().click()
         page.wait_for_timeout(2000)
         carrier.uncheck()
+
+@pytest.mark.xdist_group(name="group2")
+def test_actual_assignment(page):
+    fleet = FleetPage(page)
+    assignment_table = AssignmentTable(page)
+    page.wait_for_timeout(8000)
+
+    carriers = Carriers(page)
+    carriers.carriers_button().click()
+    carriers_list = carriers.carriers_list()
+
+    for carrier in carriers_list:
+        carrier.check()
+        carriers.apply().click()
+        page.wait_for_timeout(5000)
+
+        if len(fleet.fleet_list()) > 0:
+
+            if len(fleet.fleet_list()) < 4:
+                count = len(fleet.fleet_list())
+            else:
+                count = 4
+
+            for i in range(count):
+                truck_id = fleet.fleet_list()[i].text_content()
+                page.get_by_text(truck_id).first.wait_for(state="visible")
+                page.get_by_text(truck_id).first.click()
+
+                assignments = assignment_table.actual_assignment().all()
+
+                assert len(
+                    assignments) <= 1, f"Truck can only have at most one actual assignment, but found {len(assignments)}."
+
+        fleet.truck_button_manifest().click()
+        carriers.carriers_button().click()
+        page.wait_for_timeout(2000)
+        carrier.uncheck()
+
+
+@pytest.mark.xdist_group(name="group2")
+def test_show_critical(page):
+    fleet = FleetPage(page)
+    page.wait_for_timeout(8000)
+    manifest_table = ManifestTable(page)
+    page.wait_for_timeout(8000)
+
+    page.get_by_test_id("assignment-actual")
+
+    trucks = fleet.fleet_list()
+
+    critical_truck_id = ''
+    manifest = ''
+    for truck in trucks:
+        truck_id = truck.text_content()
+        page.get_by_text(truck_id).first.wait_for(state="visible")
+        page.get_by_text(truck_id).first.click()
+        page.wait_for_timeout(3000)
+
+        if page.get_by_test_id("assignment-current").is_visible() and not page.get_by_test_id(
+                "assignment-current").get_by_test_id("ErrorIcon").is_visible():
+            page.get_by_test_id("assignment-current").click()
+            manifest_table.critical().first.click()
+            manifest = manifest_table.manifest_list()[0].text_content()
+            page.wait_for_timeout(7000)
+            critical_truck_id = truck_id
+            break
+
+    page.wait_for_timeout(4000)
+    fleet.close_().click()
+    page.get_by_test_id("header_button_fleet").click()
+    fleet.is_critical().click()
+    page.wait_for_timeout(5000)
+
+    if critical_truck_id != '':
+        trucks = fleet.fleet_list()
+        for truck in trucks:
+            truck_id = truck.text_content()
+
+            if truck_id == critical_truck_id:
+                page.get_by_text(truck_id).first.click()
+
+                assert page.get_by_test_id("assignment-current").page.get_by_test_id("ErrorIcon").is_visible()
+                page.get_by_test_id("assignment-current").click()
+                assert manifest == page.get_by_test_id("manifest-table_cell_manifest-id").first.text_content()
+                break
+
 
 def test_login(browser, url, username, password):
     """
