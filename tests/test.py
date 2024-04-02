@@ -621,6 +621,42 @@ def test_legend_icons(page, assert_snapshot):
         page.mouse.wheel(0, 350)
         page.wait_for_timeout(3000)
 
+@pytest.mark.xdist_group(name="group2")
+def test_actual_assignment(page):
+    fleet = FleetPage(page)
+    assignment_table = AssignmentTable(page)
+    page.wait_for_timeout(8000)
+
+    carriers = Carriers(page)
+    carriers.carriers_button().click()
+    carriers_list = carriers.carriers_list()
+
+    for carrier in carriers_list:
+        carrier.check()
+        carriers.apply().click()
+        page.wait_for_timeout(5000)
+
+        if len(fleet.fleet_list()) > 0:
+
+            if len(fleet.fleet_list()) < 4:
+                count = len(fleet.fleet_list())
+            else:
+                count = 4
+
+            for i in range(count):
+                truck_id = fleet.fleet_list()[i].text_content()
+                page.get_by_text(truck_id).first.wait_for(state="visible")
+                page.get_by_text(truck_id).first.click()
+
+                assignments = assignment_table.actual_assignment().all()
+
+                assert len(
+                    assignments) <= 1, f"Truck can only have at most one actual assignment, but found {len(assignments)}."
+
+        fleet.truck_button_manifest().click()
+        carriers.carriers_button().click()
+        page.wait_for_timeout(2000)
+        carrier.uncheck()
 
 def test_login(browser, url, username, password):
     """

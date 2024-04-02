@@ -90,6 +90,7 @@ class AssignmentTable(FleetPage):
         self.manifest_table_id = "truck-manifest-table"
         self.possible_assignment_id = "assignment-possible"
         self.no_assignment_id = "manifest-list-modal_label_no-assignments"
+        self.actual_assignment_id = "assignment-actual"
 
     def assignment_table(self):
         self.page.wait_for_selector(f'[data-testid="{self.manifest_table_id}"]')
@@ -102,6 +103,9 @@ class AssignmentTable(FleetPage):
     # make this using screencast assertions
     def no_assignment(self):
         return self.page.get_by_test_id(self.no_assignment_id)
+
+    def actual_assignment(self):
+        return self.page.get_by_test_id(self.actual_assignment_id)
 
 
 class RunAssignment(FleetPage):
