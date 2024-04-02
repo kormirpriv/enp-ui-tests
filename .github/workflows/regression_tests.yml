@@ -1,0 +1,40 @@
+name: UI regression tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        description: Environment
+        options:
+          - Testing
+          - Preprod
+
+jobs:
+  Testing:
+    runs-on: ubuntu-latest
+    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'Testing')
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          playwright install
+      - name: Test execution
+        run: |
+          pytest -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{ secrets.UI_TEST_USER_PASSWORD }}" --url=https://test.actnx.enru.io/ tests/test.py -s -n 2
+
+  Preprod:
+    runs-on: ubuntu-latest
+    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'Preprod')
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+      - name: Test execution
+        run: |
+          pytest -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{ secrets.UI_TEST_USER_PASSWORD }}" --url=https://actnx.enru.io/ tests/test.py -s -n 2
+

@@ -1,4 +1,3 @@
-import time
 from pages.base_page import BasePage
 
 
@@ -24,14 +23,10 @@ class FleetPage(BasePage):
             "header_button_all-filters_truck-utilization_option_high-utilization"
         )
         self.all_filters_button = "header_button_all-filters"
-        self.layers_button = "header_button_layers-panel"
         self.settings_button = "SettingsIcon"
         self.close_button_id = "CloseIcon"
         self.truck_pins_list_id = "div.icon.truck-map-pin-icon.with-truck"
         self.leaflet_pane = '[class="leaflet-pane leaflet-marker-pane"]'
-        self.layers_panel_fleet_button = "layers-panel_switch_fleet"
-        self.layers_panel_freight_button = "layers-panel_switch_my-freight"
-        self.layers_panel_apply_button = "layers-panel_button_apply"
         self.legend_button_id = ".leaflet-control > .MuiButtonBase-root"
         self.legend_tab_id = '[class="css-0 MuiPopper-root"]'
 
@@ -65,7 +60,8 @@ class FleetPage(BasePage):
         )
 
     def layers_panel(self):
-        return self.page.get_by_test_id(self.layers_button)
+        #return self.page.get_by_test_id(self.layers_button)
+        return self.page.get_by_role("button", name="1", exact=True)
 
     def layer_panel_fleet(self):
         return self.page.get_by_test_id(self.layers_panel_fleet_button).get_by_role("checkbox")
@@ -80,7 +76,11 @@ class FleetPage(BasePage):
         return self.page.locator(self.legend_button_id)
 
     def legend_tab(self):
-        return self.page.locator(self.legend_tab_id)
+        #return self.page.locator(self.legend_tab_id)
+        return self.page.locator('[class ="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 css-4hx2e1"]')
+
+    def freight(self):
+        return self.page.get_by_role("button", name="Freight", exact=True)
 
 
 class AssignmentTable(FleetPage):
@@ -116,11 +116,11 @@ class RunAssignment(FleetPage):
         return self.page.get_by_test_id(self.run_assignment_button)
 
     def three_days(self):
+        self.page.get_by_role("tab", name="Selected Truck").click()
         return self.page.get_by_text("Next 3 Days")
 
     def apply(self):
-        return self.page.get_by_test_id(self.apply_button)
-
+        return self.page.get_by_role("button", name="Apply")
 
 class Carriers(FleetPage):
 

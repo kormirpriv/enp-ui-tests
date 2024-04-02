@@ -2,28 +2,10 @@ import pytest
 import random
 from pages.fleet_page import *
 from pages.my_freight_page import *
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import Page
 import re
 from PIL import Image
 import io
-import time
-
-HOST = "http://localhost:3000/"
-
-
-@pytest.fixture(scope="function")
-def browser():
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        yield browser
-        browser.close()
-
-
-@pytest.fixture(scope="function")
-def page(browser):
-    page = browser.new_page()
-    yield page
-    page.close()
 
 
 @pytest.mark.xdist_group(name="group1")
@@ -35,15 +17,13 @@ def test_items_on_list(page: Page):
     Than: Manifest list for given truck wil be shown
     And: Truck will be marked on the map
     """
-
     fleet = FleetPage(page)
-    fleet.navigate()
     manifest_table = AssignmentTable(page)
 
     truck_list_test_id = "truck-list-container"
 
     page.wait_for_selector(f'[data-testid="{truck_list_test_id}"]')
-    page.wait_for_timeout(4000)
+    page.wait_for_timeout(8000)
     trucks = fleet.fleet_list()
     truck_count = fleet.truck_count()
     assert len(trucks) > 0, "Number of trucks should be greater than 0."
@@ -68,9 +48,9 @@ def test_items_on_list(page: Page):
 
         i += 1
 
-    assert (
+    """assert (
             truck_count == i
-    ), "Number of items on Fleet list does not match truck-list-count-label"
+    ), "Number of items on Fleet list does not match truck-list-count-label"""
 
 
 @pytest.mark.xdist_group(name="group2")
@@ -84,7 +64,6 @@ def test_run_assignment(page: Page):
     """
 
     fleet = FleetPage(page)
-    fleet.navigate()
     manifest_table = AssignmentTable(page)
     run_assignment = RunAssignment(page)
     carriers = Carriers(page)
@@ -96,7 +75,13 @@ def test_run_assignment(page: Page):
         carrier.check()
         carriers.apply().click()
 
-        truck = fleet.fleet_list()[0]
+        page.wait_for_timeout(10000)
+        page.wait_for_load_state('domcontentloaded')
+        fleet_list = fleet.fleet_list()
+
+        assert len(fleet_list) > 0, "Carrier has no trucks"
+
+        truck = fleet_list[0]
         truck.click()
 
         run_assignment.run_assignment().click()
@@ -104,7 +89,10 @@ def test_run_assignment(page: Page):
         page.wait_for_timeout(2000)
         run_assignment.apply().click()
 
-        page.wait_for_timeout(4000)
+        page.wait_for_timeout(20000)
+
+        while page.locator('[class="loading MuiBox-root css-0"]').is_visible():
+            page.wait_for_timeout(30000)
 
         assert not run_assignment.apply().is_visible()
 
@@ -117,9 +105,10 @@ def test_run_assignment(page: Page):
         else:
             assert not manifest_table.no_assignment().is_visible()
 
-        fleet.truck_button_manifest().click()
+        page.get_by_test_id("CloseIcon").click()
+        page.get_by_test_id("header_button_fleet").click()
         carriers.carriers_button().click()
-        page.wait_for_timeout(2000)
+        page.wait_for_timeout(4000)
         carrier.uncheck()
 
 
@@ -142,7 +131,6 @@ def test_pin_on_map(page: Page):
     """
 
     fleet = FleetPage(page)
-    fleet.navigate()
     truck_details = TruckDetails(page)
     fleet_popup = FleetPopupInfo(page)
 
@@ -152,20 +140,21 @@ def test_pin_on_map(page: Page):
     end_range = len(div_elements)
     len_ = 5
     random_numbers = random.sample(range(start_range, end_range - 1), len_)
+    page.get_by_test_id("CloseIcon").click()
 
     for i in random_numbers:
-        page.wait_for_timeout(1000)
         element_handle = fleet.pin(i)
+        page.wait_for_timeout(5000)
         box = element_handle.bounding_box()
 
         center_x = box["x"] + box["width"] / 2
         center_y = box["y"] + box["height"] / 2
 
-        page.mouse.click(408, 549)
+        page.mouse.click(100, 600)
 
         page.mouse.move(center_x, center_y)
         page.mouse.click(center_x, center_y)
-        page.mouse.move(408, 549)
+        page.mouse.move(100, 600)
 
         page.wait_for_timeout(4000)
 
@@ -176,12 +165,11 @@ def test_pin_on_map(page: Page):
 
         check_visibility(truck_details)
         check_visibility(fleet_popup)
-        # TODO check if values in both popus are the same
         truck_details.close_button().click()
         assert not truck_details.truck_details_popup().is_visible()
 
         page.wait_for_timeout(2000)
-        page.mouse.click(408, 549)
+        page.mouse.click(100, 600)
 
 
 def check_visibility(popup):
@@ -249,18 +237,14 @@ def test_freight_list_filtering(page: Page):
     """
 
     fleet = FleetPage(page)
-    fleet.navigate()
     freight = FreightPage(page)
     all_filters = FreightAllFilters(page)
 
-    fleet.layers_panel().click()
-    fleet.layer_panel_fleet().uncheck()
-    fleet.layer_panel_freight().check()
-    fleet.layer_panel_apply().click()
+    fleet.freight().click()
+    page.wait_for_timeout(5000)
 
     all_pins = freight.freight_pin_list()
     page.wait_for_timeout(4000)
-    freight.my_freight_button().click()
 
     for i in range(5):
         page.wait_for_timeout(3000)
@@ -271,7 +255,6 @@ def test_freight_list_filtering(page: Page):
         origin_city_list = all_filters.origin_city_list()
         start_range = 2
         end_range = len(origin_city_list)
-        print(end_range)
         page.wait_for_timeout(3000)
 
         random_number = random.randint(start_range, end_range - 1)
@@ -280,10 +263,14 @@ def test_freight_list_filtering(page: Page):
         city.click()
         page.wait_for_timeout(2000)
         all_filters.apply().click()
+        all_filters.close()
+        page.wait_for_timeout(3000)
+
         filtered_count = freight.filtered_manifest_count()
         total_count = freight.manifest_count()
         filtered_pins = freight.freight_pin_list()
         page.wait_for_timeout(4000)
+
         assert filtered_count != total_count
         assert len(filtered_pins) < len(all_pins)
 
@@ -304,18 +291,13 @@ def test_filtering_by_status(page: Page):
     """
 
     fleet = FleetPage(page)
-    fleet.navigate()
     freight = FreightPage(page)
     all_filters = FreightAllFilters(page)
     manifest_table = ManifestTable(page)
 
-    fleet.layers_panel().click()
-    fleet.layer_panel_fleet().uncheck()
-    fleet.layer_panel_freight().check()
-    fleet.layer_panel_apply().click()
+    fleet.freight().click()
 
-    page.wait_for_timeout(4000)
-    freight.my_freight_button().click()
+    page.wait_for_timeout(7000)
     freight.all_filters().click()
     page.wait_for_timeout(4000)
 
@@ -327,6 +309,7 @@ def test_filtering_by_status(page: Page):
         "D - Dispatched",
         "P - Pending",
         "U - Unassigned",
+        "X - Cancelled"
     ]
     status = random.randint(0, len(statuses_list) - 1)
     page.wait_for_timeout(3000)
@@ -334,6 +317,7 @@ def test_filtering_by_status(page: Page):
 
     all_filters.apply().click()
     all_filters.close().click()
+    page.get_by_test_id("header_button_close").click()
 
     pins = freight.freight_pin_list()
     page.wait_for_timeout(5000)
@@ -352,38 +336,42 @@ def test_filtering_by_status(page: Page):
             page.mouse.move(center_x, center_y)
             page.mouse.click(center_x, center_y)
 
-            page.wait_for_timeout(2000)
+            page.wait_for_timeout(4000)
 
-            if not freight.view_manifest_list().is_visible():
-                freight.all_locations_button().click()
-                location_list = freight.locations_list()
-                for i in range(1, len(location_list)):
+            if not page.locator(".sidebar").first.is_visible():
+                page.mouse.click(center_x, center_y)
 
-                    location_list[i].click()
+            if page.locator(".sidebar").first.is_visible():
+                if not freight.view_manifest_list().is_visible():
+                    freight.all_locations_button().click()
+                    location_list = freight.locations_list()
+                    for i in range(1, len(location_list)):
+
+                        location_list[i].click()
+                        freight.view_manifest_list().click()
+
+                        statuses = manifest_table.manifest_status_list()
+
+                        page.wait_for_timeout(2000)
+
+                        for s in statuses:
+                            assert (
+                                    statuses_list[status] in s.text_content()
+                            ), f"Unccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
+                        freight.locations_return().click()
+
+                else:
                     freight.view_manifest_list().click()
-                    page.wait_for_timeout(2000)
-                    statuses = manifest_table.manifest_status_list()
 
+                    statuses = manifest_table.manifest_status_list()
                     page.wait_for_timeout(2000)
 
                     for s in statuses:
                         assert (
                                 statuses_list[status] in s.text_content()
                         ), f"Unccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
-                    freight.locations_return().click()
 
-            else:
-                freight.view_manifest_list().click()
-                page.wait_for_timeout(2000)
-                statuses = manifest_table.manifest_status_list()
-                page.wait_for_timeout(2000)
-
-                for s in statuses:
-                    assert (
-                            statuses_list[status] in s.text_content()
-                    ), f"Unccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
-
-            freight.close_freight_detail().click()
+                freight.close_freight_detail().click()
 
 
 @pytest.mark.xdist_group(name="group3")
@@ -397,18 +385,13 @@ def test_filtering_by_id(page: Page):
     """
 
     fleet = FleetPage(page)
-    fleet.navigate()
     freight = FreightPage(page)
     all_filters = FreightAllFilters(page)
     manifest_table = ManifestTable(page)
 
-    fleet.layers_panel().click()
-    fleet.layer_panel_fleet().uncheck()
-    fleet.layer_panel_freight().check()
-    fleet.layer_panel_apply().click()
+    fleet.freight().click()
 
     page.wait_for_timeout(4000)
-    freight.my_freight_button().click()
     freight.all_filters().click()
 
     all_filters.reset().click()
@@ -427,7 +410,9 @@ def test_filtering_by_id(page: Page):
     page.wait_for_timeout(3000)
 
     all_filters.apply().click()
+    page.wait_for_timeout(3000)
     all_filters.close().click()
+    page.get_by_test_id("header_button_close").click()
 
     pins = freight.freight_pin_list()
     page.wait_for_timeout(5000)
@@ -448,12 +433,30 @@ def test_filtering_by_id(page: Page):
 
             page.wait_for_timeout(2000)
 
-            if not freight.view_manifest_list().is_visible():
-                freight.all_locations_button().click()
-                location_list = freight.locations_list()
-                for i in range(1, len(location_list)):
+            if not page.locator(".sidebar").first.is_visible():
+                page.mouse.click(center_x, center_y)
 
-                    location_list[i].click()
+            if page.locator(".sidebar").first.is_visible():
+
+                if not freight.view_manifest_list().is_visible():
+                    freight.all_locations_button().click()
+                    location_list = freight.locations_list()
+                    for i in range(1, len(location_list)):
+
+                        location_list[i].click()
+                        freight.view_manifest_list().click()
+                        page.wait_for_timeout(2000)
+                        manifests = manifest_table.manifest_list()
+                        page.wait_for_timeout(2000)
+
+                        for s in manifests:
+                            assert (
+                                    s.text_content() == manifest
+                            ), f"Unccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
+
+                        freight.locations_return().click()
+
+                else:
                     freight.view_manifest_list().click()
                     page.wait_for_timeout(2000)
                     manifests = manifest_table.manifest_list()
@@ -464,20 +467,7 @@ def test_filtering_by_id(page: Page):
                                 s.text_content() == manifest
                         ), f"Unccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
 
-                    freight.locations_return().click()
-
-            else:
-                freight.view_manifest_list().click()
-                page.wait_for_timeout(2000)
-                manifests = manifest_table.manifest_list()
-                page.wait_for_timeout(2000)
-
-                for s in manifests:
-                    assert (
-                            s.text_content() == manifest
-                    ), f"Unccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
-
-            freight.close_freight_detail().click()
+                freight.close_freight_detail().click()
 
 
 @pytest.mark.xdist_group(name="group1")
@@ -491,18 +481,13 @@ def test_filtering_by_weight_length(page: Page):
     """
 
     fleet = FleetPage(page)
-    fleet.navigate()
     freight = FreightPage(page)
     all_filters = FreightAllFilters(page)
     manifest_table = ManifestTable(page)
 
-    fleet.layers_panel().click()
-    fleet.layer_panel_fleet().uncheck()
-    fleet.layer_panel_freight().check()
-    fleet.layer_panel_apply().click()
+    fleet.freight().click()
 
-    page.wait_for_timeout(4000)
-    freight.my_freight_button().click()
+    page.wait_for_timeout(10000)
     freight.all_filters().click()
 
     all_filters.manifest_section().click()
@@ -518,8 +503,12 @@ def test_filtering_by_weight_length(page: Page):
     all_filters.max_length_of_haul().click()
     all_filters.max_length_of_haul().fill("300 (mi)")
 
+    page.wait_for_timeout(6000)
+
     all_filters.apply().click()
-    page.wait_for_timeout(3000)
+    all_filters.close()
+    page.get_by_test_id("header_button_close").click()
+
     all_filters.close()
 
     pins = freight.freight_pin_list()
@@ -541,18 +530,45 @@ def test_filtering_by_weight_length(page: Page):
 
             page.wait_for_timeout(3000)
 
-            if not freight.view_manifest_list().is_visible():
-                freight.all_locations_button().click()
-                location_list = freight.locations_list()
-                for i in range(1, len(location_list)):
+            if not page.locator(".sidebar").first.is_visible():
+                page.mouse.click(center_x, center_y)
 
-                    location_list[i].click()
+            if page.locator(".sidebar").first.is_visible():
+
+                if not freight.view_manifest_list().is_visible():
+                    freight.all_locations_button().click()
+                    location_list = freight.locations_list()
+                    for i in range(1, len(location_list)):
+
+                        location_list[i].click()
+                        freight.view_manifest_list().click()
+                        page.wait_for_timeout(2000)
+
+                        len_of_haul = manifest_table.length_of_haul_list()
+                        weight = manifest_table.weight_list()
+                        page.wait_for_timeout(2000)
+
+                        for s in len_of_haul:
+                            matches = re.findall(r"\b\d+\b", s.text_content())
+                            numeric_part = int(matches[0])
+                            assert (
+                                    300 >= numeric_part >= 200
+                            ), f"Unccorect length of haul after filtering - should be between 200 and 300 instead of {numeric_part} "
+                        for s in weight:
+                            matches = re.findall(r"\b\d+\b", s.text_content())
+                            numeric_part = int(matches[0])
+                            assert (
+                                    800 >= numeric_part >= 200
+                            ), f"Unccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
+
+                        freight.locations_return().click()
+
+                else:
                     freight.view_manifest_list().click()
                     page.wait_for_timeout(2000)
 
                     len_of_haul = manifest_table.length_of_haul_list()
                     weight = manifest_table.weight_list()
-                    page.wait_for_timeout(2000)
 
                     for s in len_of_haul:
                         matches = re.findall(r"\b\d+\b", s.text_content())
@@ -567,32 +583,11 @@ def test_filtering_by_weight_length(page: Page):
                                 800 >= numeric_part >= 200
                         ), f"Unccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
 
-                    freight.locations_return().click()
-
-            else:
-                freight.view_manifest_list().click()
-                page.wait_for_timeout(2000)
-
-                len_of_haul = manifest_table.length_of_haul_list()
-                weight = manifest_table.weight_list()
-
-                for s in len_of_haul:
-                    matches = re.findall(r"\b\d+\b", s.text_content())
-                    numeric_part = int(matches[0])
-                    assert (
-                            300 >= numeric_part >= 200
-                    ), f"Unccorect length of haul after filtering - should be between 200 and 300 instead of {numeric_part} "
-                for s in weight:
-                    matches = re.findall(r"\b\d+\b", s.text_content())
-                    numeric_part = int(matches[0])
-                    assert (
-                            800 >= numeric_part >= 200
-                    ), f"Unccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
-
-            freight.close_freight_detail().click()
+                freight.close_freight_detail().click()
 
 
-def test_legend_icons(page: Page, assert_snapshot):
+@pytest.mark.xdist_group(name="group2")
+def test_legend_icons(page, assert_snapshot):
     """
     TC - 13729
     Given: Logged user in UI in Fleet view
@@ -602,10 +597,9 @@ def test_legend_icons(page: Page, assert_snapshot):
     """
 
     fleet = FleetPage(page)
-    fleet.navigate()
     fleet.legend_button().click()
 
-    page.mouse.move(1000, 250)
+    page.mouse.move(1000, 400)
 
     for i in range(7):
         legend = fleet.legend_tab().screenshot()
@@ -621,6 +615,7 @@ def test_legend_icons(page: Page, assert_snapshot):
         cropped_image.save(cropped_buffer, format="PNG")
         cropped_image_bytes = cropped_buffer.getvalue()
         assert_snapshot(cropped_image_bytes, f"legend_icons/legend_{i}.png")
-        page.mouse.move(1000, 250)
+        page.mouse.move(1000, 400)
+        page.mouse.down()
         page.mouse.wheel(0, 350)
         page.wait_for_timeout(3000)

@@ -1,25 +1,21 @@
-name: UI Tests
+name: UI validation tests
 
 on:
-  push:
-    branches:
-    - main
-    - github-pipeline
-  schedule:
-    - cron: '0 1 * * *' # Run every day at 1am UTC (2am CET)
   workflow_dispatch:
-
+    inputs:
+      branch_name:
+        description: 'Branch name to checkout'
 jobs:
-  UiTests:
-    name: Run UI Tests
+  Branch:
     runs-on: ubuntu-latest
+    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.branch_name != '')
     steps:
       - name: Check out repository code
         uses: actions/checkout@v4
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
           pip install -r requirements.txt
+          playwright install
       - name: Setup bot token
         uses: actions/create-github-app-token@v1
         id: bot-app-token
@@ -30,7 +26,7 @@ jobs:
       - name: Checkout UI repository
         uses: actions/checkout@v4
         with:
-          branch: main
+          branch:  ${{ github.event.inputs.branch_name }}
           repository: MCL-Enru/eno-ui
           token: ${{ steps.bot-app-token.outputs.token }}
           path: eno-ui
@@ -46,17 +42,9 @@ jobs:
         run: |
           yarn mocks-server &
         working-directory: eno-ui
-      - name: Log in to registry
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u $ --password-stdin
-      - name: Read version from file
-        id: read-version
-        run: echo "::set-output name=version::$(cat ui.version)"
       - name: Run UI
         run: |
-          docker run -d --env=NGINX_DISABLE_SSL=true --env=REACT_APP_SKIP_MSAL_AUTH=true --env=REACT_APP_BASE_URL=http://localhost:3100/api/ --env=REACT_APP_VERSION=v0.0.6 --env=REACT_APP_ENV=development --env=REACT_APP_TEST_MODE=true -p 3000:80 ghcr.io/mcl-enru/eno-ui:${{ steps.read-version.outputs.version }}
+         set "REACT_APP_SKIP_MSAL_AUTH=true" && set "REACT_APP_BASE_URL=http://localhost:3100/api/" && set "REACT_APP_VERSION=v0.0.6" && set "REACT_APP_ENV=development" && set "REACT_APP_TEST_MODE=true"  && npm start
       - name: Run tests
         run: |
-          playwright install
-          pytest tests/test.py -s -n 2
-          
-        
+          pytest q --env=False --url=http://localhost:3000/ tests/test.py -s -n 2

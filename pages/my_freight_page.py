@@ -16,8 +16,6 @@ class FreightPage(BasePage):
         self.locations_return_id = ".locations-label"
         self.close_freight_detail_id = ".drawer-action > .MuiButtonBase-root"
 
-
-
     def my_freight_button(self):
         return self.page.get_by_test_id(self.my_freight_id)
 
@@ -49,6 +47,8 @@ class FreightPage(BasePage):
 
     def close_freight_detail(self):
         return self.page.locator(self.close_freight_detail_id)
+
+
 class FreightAllFilters(BasePage):
     def __init__(self, page):
         super().__init__(page)
@@ -61,9 +61,10 @@ class FreightAllFilters(BasePage):
         self.manifest_status_id = "freight-filters_manifest_manifest-status_expand"
         self.reset_id = "freight-filters_button_reset"
         self.min_weight_id = "freight-filters_manifest_weight-range-count_min_input"
-        self.max_weight_id = "freight-filters_manifest_weight-range-count_min_input"
+        self.max_weight_id = "freight-filters_manifest_weight-range-count_max_input"
         self.min_length_of_haul_id = "freight-filters_manifest_length-of-haul-count_min_input"
-        self.max_length_of_haul_id = "freight-filters_manifest_length-of-haul-count_min_input"
+        self.max_length_of_haul_id = "freight-filters_manifest_length-of-haul-count_max_input"
+
     def origin_city(self):
         self.page.get_by_test_id(self.location_filters_id).click()
         self.page.wait_for_timeout(2000)
@@ -94,16 +95,18 @@ class FreightAllFilters(BasePage):
         return self.page.get_by_role("combobox")
 
     def min_weight(self):
-        return self.page.get_by_test_id(self.min_weight_id).first
+        return self.page.get_by_test_id(self.min_weight_id)
 
     def max_weight(self):
-        return self.page.get_by_test_id(self.min_weight_id).nth(1)
+        return self.page.get_by_test_id(self.max_weight_id)
 
     def min_length_of_haul(self):
-        return self.page.get_by_test_id(self.min_length_of_haul_id).first
+        return self.page.get_by_test_id(self.min_length_of_haul_id)
 
     def max_length_of_haul(self):
-        return self.page.get_by_test_id(self.max_length_of_haul_id).nth(1)
+        return self.page.get_by_test_id(self.max_length_of_haul_id)
+
+
 class ManifestTable(BasePage):
     def __init__(self, page):
         super().__init__(page)
@@ -126,4 +129,3 @@ class ManifestTable(BasePage):
 
     def weight_list(self):
         return self.page.get_by_test_id(self.weight_id).all()
-
