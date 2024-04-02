@@ -1,4 +1,3 @@
-
 from playwright.sync_api import Page
 
 
@@ -14,6 +13,7 @@ class LoginPage:
     def login(self, username, password):
         self.fill_username(username)
         self.page.wait_for_timeout(3000)
+        self.fill_password(password)
         self.click_signin_button()
         self.page.wait_for_timeout(3000)
 

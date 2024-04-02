@@ -2,6 +2,7 @@ import pytest
 import random
 from pages.fleet_page import *
 from pages.my_freight_page import *
+from pages.login_page import *
 from playwright.sync_api import Page
 import re
 from PIL import Image
@@ -619,3 +620,36 @@ def test_legend_icons(page, assert_snapshot):
         page.mouse.down()
         page.mouse.wheel(0, 350)
         page.wait_for_timeout(3000)
+
+
+def test_login(browser, url, username, password):
+    """
+    TC-14006
+    Given: The user is on the login page
+    When: User try to log in into ACTNx with unauthorized credentials
+    THEN: the login attempt should fail
+    AND: the user should remain on the login page
+    When: User try to log in into ACTNx with authorized credentials
+    Then:  The user should be successfully logged in
+    And: Fleet view should appear
+
+    """
+
+    page_ = browser.new_page()
+    page_.goto(url)
+    login_page = LoginPage(page_)
+
+    login_page.login("username", "password")
+
+    page_.wait_for_timeout(5000)
+
+    assert page_.get_by_text("We can't seem to find your").is_visible(), "Login failed message not found"
+
+    login_page.login(username, password)
+
+    page_.wait_for_timeout(5000)
+
+    assert not page_.get_by_text("We can't seem to find your").is_visible() and page_.get_by_test_id(
+        "truck-list-container").is_visible(), "User logged in"
+    page_.wait_for_timeout(5000)
+
