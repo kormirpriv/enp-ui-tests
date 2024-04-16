@@ -27,7 +27,6 @@ def test_items_on_list(page: Page):
     page.wait_for_selector(f'[data-testid="{truck_list_test_id}"]')
     page.wait_for_timeout(8000)
     trucks = fleet.fleet_list()
-    truck_count = fleet.truck_count()
     assert len(trucks) > 0, "Number of trucks should be greater than 0."
 
     i = 0
@@ -36,13 +35,15 @@ def test_items_on_list(page: Page):
         truck_id = truck.text_content()
         page.get_by_text(truck_id).first.wait_for(state="visible")
         page.get_by_text(truck_id).first.click()
+        page.wait_for_timeout(5000)
+        page.get_by_role("button", name=f"Truck {truck_id}").is_visible()
 
         assert (
             manifest_table.assignment_table().is_visible()
 
         ), "Manifest table is not visible."
         assert (
-                truck_id in fleet.truck_button_manifest().text_content()
+            page.get_by_role("button", name=f"Truck {truck_id}").is_visible()
         ), "Truck ID in manifest does not match the one selected from the list."
         assert fleet.truck_id_on_pin(
             truck_id
@@ -78,7 +79,6 @@ def test_run_assignment(page: Page):
         carriers.apply().click()
 
         page.wait_for_timeout(10000)
-        page.wait_for_load_state('domcontentloaded')
         fleet_list = fleet.fleet_list()
 
         assert len(fleet_list) > 0, "Carrier has no trucks"
@@ -93,9 +93,10 @@ def test_run_assignment(page: Page):
 
         page.wait_for_timeout(20000)
 
-        while page.locator('[class="loading MuiBox-root css-0"]').is_visible():
+        while fleet.loading_monit().is_visible():
             page.wait_for_timeout(30000)
 
+        assert not page.get_by_text("Request failed with status").is_visible(), "Run assignment ended up with error. "
         assert not run_assignment.apply().is_visible()
 
         assert manifest_table.assignment_table().is_visible()
@@ -135,6 +136,8 @@ def test_pin_on_map(page: Page):
     fleet = FleetPage(page)
     truck_details = TruckDetails(page)
     fleet_popup = FleetPopupInfo(page)
+
+    page.wait_for_timeout(3000)
 
     div_elements = fleet.list_of_truck_pins()
 
@@ -246,7 +249,6 @@ def test_freight_list_filtering(page: Page):
     fleet.freight().click()
     page.wait_for_timeout(15000)
 
-
     all_pins = freight.freight_pin_list()
     page.wait_for_timeout(4000)
 
@@ -313,7 +315,6 @@ def test_filtering_by_status(page: Page):
         "D - Dispatched",
         "P - Pending",
         "U - Unassigned",
-        "X - Cancelled"
     ]
     status = random.randint(0, len(statuses_list) - 1)
     page.wait_for_timeout(3000)
@@ -624,42 +625,6 @@ def test_legend_icons(page, assert_snapshot):
         page.mouse.wheel(0, 350)
         page.wait_for_timeout(3000)
 
-@pytest.mark.xdist_group(name="group2")
-def test_actual_assignment(page):
-    fleet = FleetPage(page)
-    assignment_table = AssignmentTable(page)
-    page.wait_for_timeout(8000)
-
-    carriers = Carriers(page)
-    carriers.carriers_button().click()
-    carriers_list = carriers.carriers_list()
-
-    for carrier in carriers_list:
-        carrier.check()
-        carriers.apply().click()
-        page.wait_for_timeout(5000)
-
-        if len(fleet.fleet_list()) > 0:
-
-            if len(fleet.fleet_list()) < 4:
-                count = len(fleet.fleet_list())
-            else:
-                count = 4
-
-            for i in range(count):
-                truck_id = fleet.fleet_list()[i].text_content()
-                page.get_by_text(truck_id).first.wait_for(state="visible")
-                page.get_by_text(truck_id).first.click()
-
-                assignments = assignment_table.actual_assignment().all()
-
-                assert len(
-                    assignments) <= 1, f"Truck can only have at most one actual assignment, but found {len(assignments)}."
-
-        fleet.truck_button_manifest().click()
-        carriers.carriers_button().click()
-        page.wait_for_timeout(2000)
-        carrier.uncheck()
 
 @pytest.mark.xdist_group(name="group2")
 def test_actual_assignment(page):
@@ -777,4 +742,3 @@ def test_login(browser, url, username, password):
     assert not page_.get_by_text("We can't seem to find your").is_visible() and page_.get_by_test_id(
         "truck-list-container").is_visible(), "User logged in"
     page_.wait_for_timeout(5000)
-

@@ -30,6 +30,7 @@ class FleetPage(BasePage):
         self.legend_button_id = ".leaflet-control > .MuiButtonBase-root"
         self.legend_tab_id = '[class="css-0 MuiPopper-root"]'
         self.is_critical_button_id = "header_button_is-critical"
+        self.loading_monit_id = '[class="loading MuiBox-root css-0"]'
 
     def fleet_button(self):
         self.page.get_by_test_id(self.fleet_button_id)
@@ -76,7 +77,6 @@ class FleetPage(BasePage):
         return self.page.locator(self.legend_button_id)
 
     def legend_tab(self):
-        #return self.page.locator(self.legend_tab_id)
         return self.page.locator('[class ="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 css-4hx2e1"]')
 
     def freight(self):
@@ -87,6 +87,9 @@ class FleetPage(BasePage):
 
     def is_critical(self):
         return self.page.get_by_test_id(self.is_critical_button_id)
+
+    def loading_monit(self):
+        return self.page.locator(self.loading_monit_id)
 
 
 class AssignmentTable(FleetPage):

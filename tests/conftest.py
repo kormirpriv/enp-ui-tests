@@ -37,6 +37,7 @@ def browser():
         yield browser
         browser.close()
 
+
 @pytest.fixture
 def page(browser, env, username, password, url):
     if env == 'True':
@@ -47,7 +48,8 @@ def page(browser, env, username, password, url):
         page.get_by_placeholder("Password").click()
         page.get_by_placeholder("Password").fill(password)
         page.get_by_role("button", name="Sign in").click()
-        page.wait_for_timeout(10000)
+        while page.locator('[class="loading MuiBox-root css-0"]').is_visible():
+            page.wait_for_timeout(3000)
         yield page
         page.close()
     else:
@@ -55,4 +57,3 @@ def page(browser, env, username, password, url):
         page.goto(url)
         yield page
         page.close()
-
