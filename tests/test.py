@@ -1,10 +1,11 @@
+import sys
 import time
 import pytest
 import random
 from pages.fleet_page import *
 from pages.my_freight_page import *
 from pages.login_page import *
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 import re
 from PIL import Image
 import io
@@ -685,8 +686,10 @@ def test_show_critical(page):
 
         if page.get_by_test_id("assignment-current").is_visible() and not page.get_by_test_id(
                 "assignment-current").get_by_test_id("ErrorIcon").is_visible():
-            page.get_by_test_id("assignment-current").click()
-            manifest_table.critical().first.click()
+            page.get_by_test_id("assignment-current").locator('.mnfst').click()
+            page.wait_for_timeout(4000)
+            page.get_by_label("Mark as Critical Load").first.click()
+            # manifest_table.critical().first.click()
             manifest = manifest_table.manifest_list()[0].text_content()
             page.wait_for_timeout(7000)
             critical_truck_id = truck_id
@@ -742,3 +745,75 @@ def test_login(browser, url, username, password):
     assert not page_.get_by_text("We can't seem to find your").is_visible() and page_.get_by_test_id(
         "truck-list-container").is_visible(), "User logged in"
     page_.wait_for_timeout(5000)
+
+
+def test_comparison_view(page):
+
+    """
+    TC - 12817
+    Given: The user is logged in
+    When: The User picks two trucks to compare
+    THEN: Tab with comparison will appear
+    AND: the user will be able to use utilization filters without app crashing
+    """
+
+    fleet = FleetPage(page)
+    truck_details = TruckDetails(page)
+
+    page.wait_for_timeout(10000)
+
+    div_elements = fleet.list_of_truck_pins()
+
+    start_range = 2
+    end_range = len(div_elements)
+    i = random.randint(start_range, end_range)
+    element_handle = fleet.pin(i)
+    box = element_handle.bounding_box()
+
+    center_x = box["x"] + box["width"] / 2
+    center_y = box["y"] + box["height"] / 2
+
+    page.mouse.move(center_x, center_y)
+    page.mouse.click(center_x, center_y)
+
+    page.wait_for_timeout(5000)
+
+    truck_id_first = truck_details.truck().text_content()
+
+    trucks = fleet.fleet_list()
+    page.wait_for_timeout(3000)
+
+    trucks[1].locator('div > button').click()
+    truck_id_second = trucks[1].get_by_test_id('truck-name').text_content()
+
+    fleet.compare().click()
+    fleet.accept_comparison().click()
+
+    assert fleet.truck_data_comparison().is_visible()
+
+    truck_ids = page.locator('div.MuiStack-root.css-z0j22 > h6').all()
+
+    assert truck_ids[0].text_content() == truck_id_first
+    assert truck_ids[1].text_content() == truck_id_second
+
+    for i in range(10):
+
+        fleet.high_utilization_filter().click()
+
+        assert fleet.side_menu_bar().is_visible(), "Side bar menu is not visible. Page went blank."
+
+        fleet.medium_utilization_filter().click()
+
+        assert fleet.side_menu_bar().is_visible(), "Side bar menu is not visible. Page went blank."
+
+        fleet.low_utilization_filter().click()
+
+        assert fleet.side_menu_bar().is_visible(), "Side bar menu is not visible. Page went blank."
+
+        if i % 2 == 0:
+            expect(fleet.all_filters()).to_contain_text("3"), f"The number of selected utilization filters is not correct. Should be 3."
+        else:
+            expect(fleet.all_filters()).not_to_contain_text("3"), f"The number of selected utilization filters is not correct. Should be 0."
+
+
+

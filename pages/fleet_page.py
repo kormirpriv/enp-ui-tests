@@ -6,6 +6,9 @@ class FleetPage(BasePage):
 
     def __init__(self, page):
         super().__init__(page)
+        self.layers_panel_fleet_button = None
+        self.layers_panel_freight_button = None
+        self.layers_panel_external_freight_button = None
         self.count_test_id = "truck-list-count-label"
         self.fleet_button_id = "header_button_fleet"
         self.fleet_list_id = "truck-list-container"
@@ -31,13 +34,15 @@ class FleetPage(BasePage):
         self.legend_tab_id = '[class="css-0 MuiPopper-root"]'
         self.is_critical_button_id = "header_button_is-critical"
         self.loading_monit_id = '[class="loading MuiBox-root css-0"]'
+        self.compare_button_id = '#truck-details-wrapper > div.MuiStack-root.css-fl5olt > div > button'
+        self.side_menu_id = '[class="sidebar--menu"]'
 
     def fleet_button(self):
         self.page.get_by_test_id(self.fleet_button_id)
 
     def fleet_list(self):
         element_ = self.page.get_by_test_id(self.truck_list_test_id)
-        fleet_list = element_.get_by_test_id(self.truck_test_id).all()
+        fleet_list = element_.locator(".title").all()
         return fleet_list
 
     def truck_count(self):
@@ -70,14 +75,12 @@ class FleetPage(BasePage):
     def layer_panel_freight(self):
         return self.page.get_by_test_id(self.layers_panel_freight_button).get_by_role("checkbox")
 
-    def layer_panel_apply(self):
-        return self.page.get_by_test_id(self.layers_panel_apply_button)
-
     def legend_button(self):
         return self.page.locator(self.legend_button_id)
 
     def legend_tab(self):
-        return self.page.locator('[class ="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 css-4hx2e1"]')
+        return self.page.locator(
+            '[class ="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 css-4hx2e1"]')
 
     def freight(self):
         return self.page.get_by_role("button", name="Freight", exact=True)
@@ -91,7 +94,38 @@ class FleetPage(BasePage):
     def loading_monit(self):
         return self.page.locator(self.loading_monit_id)
 
+    def compare(self):
+        return self.page.locator(self.compare_button_id)
 
+    def accept_comparison(self):
+        return self.page.get_by_role("button", name="Accept")
+
+    def truck_data_comparison(self):
+        return self.page.get_by_role("heading", name="Truck Data Comparison")
+
+    def low_utilization_filter(self):
+        return self.page.get_by_test_id(self.low_util_button)
+
+    def medium_utilization_filter(self):
+        return self.page.get_by_test_id(self.medium_util_button)
+
+    def high_utilization_filter(self):
+        return self.page.get_by_test_id(self.high_util_button)
+
+    def side_menu_bar(self):
+        return self.page.locator(self.side_menu_id)
+
+    def all_filters(self):
+        return self.page.get_by_test_id(self.all_filters_button)
+
+    def fleet_layer(self):
+        return self.page.get_by_role("button", name="Fleet", exact=True)
+
+    def freight_layer(self):
+        return self.page.get_by_role("button", name="Freight", exact=True)
+
+    def external_freight(self):
+        return self.page.get_by_role("button", name="External Freight", exact=True)
 class AssignmentTable(FleetPage):
 
     def __init__(self, page):
