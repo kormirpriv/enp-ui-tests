@@ -48,6 +48,24 @@ class FreightPage(BasePage):
     def close_freight_detail(self):
         return self.page.locator(self.close_freight_detail_id)
 
+    def assigned_loads(self):
+        return self.page.get_by_role("button", name="A - Assigned")
+
+    def completed_loads(self):
+        return self.page.get_by_role("button", name="C - Completed")
+
+    def dispatched_loads(self):
+        return self.page.get_by_role("button", name="D - Dispatched")
+
+    def pending_loads(self):
+        return self.page.get_by_role("button", name="P - Pending")
+
+    def unassigned_loads(self):
+        return self.page.get_by_role("button", name="U - Unassigned")
+
+    def cancelled_loads(self):
+        return self.page.get_by_role("button", name="X - Cancelled")
+
 
 class FreightAllFilters(BasePage):
     def __init__(self, page):
@@ -62,8 +80,12 @@ class FreightAllFilters(BasePage):
         self.reset_id = "freight-filters_button_reset"
         self.min_weight_id = "freight-filters_manifest_weight-range-count_min_input"
         self.max_weight_id = "freight-filters_manifest_weight-range-count_max_input"
-        self.min_length_of_haul_id = "freight-filters_manifest_length-of-haul-count_min_input"
-        self.max_length_of_haul_id = "freight-filters_manifest_length-of-haul-count_max_input"
+        self.min_length_of_haul_id = (
+            "freight-filters_manifest_length-of-haul-count_min_input"
+        )
+        self.max_length_of_haul_id = (
+            "freight-filters_manifest_length-of-haul-count_max_input"
+        )
 
     def origin_city(self):
         self.page.get_by_test_id(self.location_filters_id).click()
@@ -77,7 +99,11 @@ class FreightAllFilters(BasePage):
         return self.page.get_by_test_id(self.reset_id)
 
     def origin_city_list(self):
-        return self.page.get_by_test_id(self.origin_city_list_id).locator(".MuiBox-root.css-0").all()
+        return (
+            self.page.get_by_test_id(self.origin_city_list_id)
+            .locator(".MuiBox-root.css-0")
+            .all()
+        )
 
     def close(self):
         return self.page.locator(self.close_id)

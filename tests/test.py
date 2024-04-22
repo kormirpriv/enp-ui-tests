@@ -884,12 +884,12 @@ def test_fleet_view(page, assert_snapshot):
     """
 
     fleet = FleetPage(page)
-    page.wait_for_timeout(5000)
+    page.wait_for_timeout(8000)
     fleet_button = page.get_by_role("button", name="Fleet", exact=True)
 
     assert_snapshot(
         fleet_button.screenshot(), "menu_bar/fleet_chosen.png"
-    ), LOGGER.error("Fleet option on menu is not highlighted or has changed")
+    ), LOGGER.error("Fleet option on menu is not highlighted or has changed.")
 
     assert fleet.side_menu_bar().is_visible(), LOGGER.error(
         "Side menu bar is not visible"
@@ -904,3 +904,50 @@ def test_fleet_view(page, assert_snapshot):
     )
 
 
+
+def test_freight_view(page, assert_snapshot):
+    """
+    TC - 15265
+    Given: The user is logged in
+    When: The User goes into freight view
+    THEN: The list with loads types will be listed
+    AND: The freight on the menu bar will be highlighted
+    AND: The pins with the loads will be on map
+
+    """
+
+    freight = FreightPage(page)
+    freight.freight().click()
+    freight_button = freight.freight()
+    page.wait_for_timeout(8000)
+
+    assert_snapshot(
+        freight_button.screenshot(), "menu_bar/freight_chosen.png"
+    ), LOGGER.error("Freight option on menu is not highlighted or has changed")
+
+    assert freight.side_menu_bar().is_visible(), LOGGER.error(
+        "Side menu bar is not visible"
+    )
+
+    assert len(freight.freight_pin_list()) > 0, LOGGER.error(
+        "There is no truck pins on map."
+    )
+
+    assert freight.assigned_loads().is_visible(), LOGGER.error(
+        "Missing assigned loads tab in Loads list."
+    )
+    assert freight.completed_loads().is_visible(), LOGGER.error(
+        "Missing completed loads tab in Loads list."
+    )
+    assert freight.dispatched_loads().is_visible(), LOGGER.error(
+        "Missing dispatched loads tab in Loads list."
+    )
+    assert freight.pending_loads().is_visible(), LOGGER.error(
+        "Missing pending loads tab in Loads list."
+    )
+    assert freight.unassigned_loads().is_visible(), LOGGER.error(
+        "Missing unassigned loads tab in Loads list."
+    )
+    assert freight.cancelled_loads().is_visible(), LOGGER.error(
+        "Missing cancelled loads tab in Loads list."
+    )
