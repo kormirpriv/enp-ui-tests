@@ -105,7 +105,7 @@ class FreightAllFilters(BasePage):
             .all()
         )
 
-    def close(self):
+    def close_all_filters(self):
         return self.page.locator(self.close_id)
 
     def unselect_all(self):

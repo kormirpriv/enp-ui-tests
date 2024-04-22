@@ -83,7 +83,6 @@ class FleetPage(BasePage):
             "checkbox"
         )
 
-
     def legend_button(self):
         return self.page.locator(self.legend_button_id)
 
@@ -121,17 +120,9 @@ class FleetPage(BasePage):
 
     def high_utilization_filter(self):
         return self.page.get_by_test_id(self.high_util_button)
+
     def all_filters(self):
         return self.page.get_by_test_id(self.all_filters_button)
-
-    def fleet_layer(self):
-        return self.page.get_by_role("button", name="Fleet", exact=True)
-
-    def freight_layer(self):
-        return self.page.get_by_role("button", name="Freight", exact=True)
-
-    def external_freight(self):
-        return self.page.get_by_role("button", name="External Freight", exact=True)
 
     def carrier(self):
         return self.page.get_by_test_id(self.carriers_button_id)

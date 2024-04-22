@@ -3,6 +3,7 @@ import random
 from pages.fleet_page import *
 from pages.my_freight_page import *
 from pages.login_page import *
+from pages.external_freight_page import *
 from playwright.sync_api import Page, expect
 import re
 from PIL import Image
@@ -274,7 +275,7 @@ def test_freight_list_filtering(page: Page):
         city.click()
         page.wait_for_timeout(2000)
         all_filters.apply().click()
-        all_filters.close()
+        all_filters.close_all_filters()
         page.wait_for_timeout(3000)
 
         filtered_count = freight.filtered_manifest_count()
@@ -289,7 +290,7 @@ def test_freight_list_filtering(page: Page):
         all_filters.unselect_all().click()
 
         all_filters.apply().click()
-        all_filters.close().click()
+        all_filters.close_all_filters().click()
 
 
 @pytest.mark.xdist_group(name="group2")
@@ -326,7 +327,7 @@ def test_filtering_by_status(page: Page):
     page.get_by_label(statuses_list[status]).check()
 
     all_filters.apply().click()
-    all_filters.close().click()
+    all_filters.close_all_filters().click()
     page.get_by_test_id("header_button_close").click()
 
     pins = freight.freight_pin_list()
@@ -421,7 +422,7 @@ def test_filtering_by_id(page: Page):
 
     all_filters.apply().click()
     page.wait_for_timeout(3000)
-    all_filters.close().click()
+    all_filters.close_all_filters().click()
     page.get_by_test_id("header_button_close").click()
 
     pins = freight.freight_pin_list()
@@ -516,10 +517,10 @@ def test_filtering_by_weight_length(page: Page):
     page.wait_for_timeout(6000)
 
     all_filters.apply().click()
-    all_filters.close()
+    all_filters.close_all_filters()
     page.get_by_test_id("header_button_close").click()
 
-    all_filters.close()
+    all_filters.close_all_filters()
 
     pins = freight.freight_pin_list()
     page.wait_for_timeout(5000)
@@ -885,10 +886,11 @@ def test_fleet_view(page, assert_snapshot):
 
     fleet = FleetPage(page)
     page.wait_for_timeout(8000)
-    fleet_button = page.get_by_role("button", name="Fleet", exact=True)
+    fleet_button = page.get_by_role("button", name="Fleet", exact=True).screenshot(caret='initial')
+    page.wait_for_timeout(3000)
 
     assert_snapshot(
-        fleet_button.screenshot(), "menu_bar/fleet_chosen.png"
+        fleet_button, "menu_bar/fleet_chosen.png"
     ), LOGGER.error("Fleet option on menu is not highlighted or has changed.")
 
     assert fleet.side_menu_bar().is_visible(), LOGGER.error(
@@ -904,7 +906,6 @@ def test_fleet_view(page, assert_snapshot):
     )
 
 
-
 def test_freight_view(page, assert_snapshot):
     """
     TC - 15265
@@ -918,11 +919,12 @@ def test_freight_view(page, assert_snapshot):
 
     freight = FreightPage(page)
     freight.freight().click()
-    freight_button = freight.freight()
     page.wait_for_timeout(8000)
+    freight_button = freight.freight().screenshot()
+    page.wait_for_timeout(3000)
 
     assert_snapshot(
-        freight_button.screenshot(), "menu_bar/freight_chosen.png"
+        freight_button, "menu_bar/freight_chosen.png"
     ), LOGGER.error("Freight option on menu is not highlighted or has changed")
 
     assert freight.side_menu_bar().is_visible(), LOGGER.error(
@@ -951,3 +953,60 @@ def test_freight_view(page, assert_snapshot):
     assert freight.cancelled_loads().is_visible(), LOGGER.error(
         "Missing cancelled loads tab in Loads list."
     )
+
+
+def test_external_freight_view(page, assert_snapshot):
+    """
+    TC - 15278
+    Given: The user is logged in
+    When: The User goes into external freight view
+    THEN: The external freight summary will be listed with all the directions
+    AND: The external freight on the menu bar will be highlighted
+    AND: The locations of the loads will be on map
+
+    """
+
+    external_freight = ExternalFreightPage(page)
+    external_freight.external_freight().click()
+    page.wait_for_timeout(8000)
+    external_freight_button = external_freight.external_freight().screenshot()
+    page.wait_for_timeout(5000)
+
+    assert_snapshot(
+        external_freight_button, "menu_bar/external_freight_chosen.png"
+    ), LOGGER.error("External Freight option on menu is not highlighted or has changed")
+
+    assert external_freight.side_menu_bar().is_visible(), LOGGER.error(
+        "Side menu bar is not visible"
+    )
+
+    assert external_freight.external_freight_summary().is_visible(), LOGGER.error(
+        "External freight summary is not visible"
+    )
+    assert len(external_freight.freight_locations()) > 0
+
+    assert external_freight.northeast().is_visible(), LOGGER.error(
+        "Northeast direction is not visible on External Freight summary"
+    )
+    assert external_freight.north().is_visible(), LOGGER.error(
+        "North direction is not visible on External Freight summary"
+    )
+    assert external_freight.east().is_visible(), LOGGER.error(
+        "East direction is not visible on External Freight summary"
+    )
+    assert external_freight.southwest().is_visible(), LOGGER.error(
+        "Southwest direction is not visible on External Freight summary"
+    )
+    assert external_freight.south().is_visible(), LOGGER.error(
+        "South direction is not visible on External Freight summary"
+    )
+    assert external_freight.southeast().is_visible(), LOGGER.error(
+        "Southeast direction is not visible on External Freight summary"
+    )
+    assert external_freight.west().is_visible(), LOGGER.error(
+        "West direction is not visible on External Freight summary"
+    )
+    assert external_freight.northwest().is_visible(), LOGGER.error(
+        "Northwest direction is not visible on External Freight summary"
+    )
+
