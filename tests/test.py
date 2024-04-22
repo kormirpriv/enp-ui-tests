@@ -875,3 +875,32 @@ def test_carrier_filter(page):
     )
 
 
+def test_fleet_view(page, assert_snapshot):
+    """
+    TC - 15265
+    When: User logs in into UI
+    Then: The fleet view will show and the fleet on the bar menu will be highlited
+    AND: The list of trucks will be visible and the map with pins
+    """
+
+    fleet = FleetPage(page)
+    page.wait_for_timeout(5000)
+    fleet_button = page.get_by_role("button", name="Fleet", exact=True)
+
+    assert_snapshot(
+        fleet_button.screenshot(), "menu_bar/fleet_chosen.png"
+    ), LOGGER.error("Fleet option on menu is not highlighted or has changed")
+
+    assert fleet.side_menu_bar().is_visible(), LOGGER.error(
+        "Side menu bar is not visible"
+    )
+    page.wait_for_timeout(10000)
+
+    assert len(fleet.list_of_truck_pins()) > 0, LOGGER.error(
+        "There is no truck pins on map."
+    )
+    assert len(fleet.fleet_list()) > 0, LOGGER.error(
+        "There  is no trucks on fleet list."
+    )
+
+

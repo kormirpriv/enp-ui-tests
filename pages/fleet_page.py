@@ -163,6 +163,8 @@ class FleetPage(Page):
 
     def external_freight(self):
         return self.page.get_by_role("button", name="External Freight", exact=True)
+
+
 class AssignmentTable(FleetPage):
 
     def __init__(self, page):
