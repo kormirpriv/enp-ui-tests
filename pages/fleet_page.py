@@ -1,11 +1,14 @@
+from playwright.sync_api import Page
+
 from pages.base_page import BasePage
 
 
 # TODO scrrencast assertions of menu items (carriers, fleet type, filters, etc.)
-class FleetPage(BasePage):
+class FleetPage(Page):
 
     def __init__(self, page):
         super().__init__(page)
+        self.page = page
         self.layers_panel_fleet_button = None
         self.layers_panel_freight_button = None
         self.layers_panel_external_freight_button = None
@@ -36,6 +39,7 @@ class FleetPage(BasePage):
         self.loading_monit_id = '[class="loading MuiBox-root css-0"]'
         self.compare_button_id = '#truck-details-wrapper > div.MuiStack-root.css-fl5olt > div > button'
         self.side_menu_id = '[class="sidebar--menu"]'
+        self.carriers_button_id = "header_button_carriers"
 
     def fleet_button(self):
         self.page.get_by_test_id(self.fleet_button_id)
@@ -96,6 +100,39 @@ class FleetPage(BasePage):
 
     def compare(self):
         return self.page.locator(self.compare_button_id)
+
+    def accept_comparison(self):
+        return self.page.get_by_role("button", name="Accept")
+
+    def truck_data_comparison(self):
+        return self.page.get_by_role("heading", name="Truck Data Comparison")
+
+    def low_utilization_filter(self):
+        return self.page.get_by_test_id(self.low_util_button)
+
+    def medium_utilization_filter(self):
+        return self.page.get_by_test_id(self.medium_util_button)
+
+    def high_utilization_filter(self):
+        return self.page.get_by_test_id(self.high_util_button)
+
+    def side_menu_bar(self):
+        return self.page.locator(self.side_menu_id)
+
+    def all_filters(self):
+        return self.page.get_by_test_id(self.all_filters_button)
+
+    def fleet_layer(self):
+        return self.page.get_by_role("button", name="Fleet", exact=True)
+
+    def freight_layer(self):
+        return self.page.get_by_role("button", name="Freight", exact=True)
+
+    def external_freight(self):
+        return self.page.get_by_role("button", name="External Freight", exact=True)
+
+    def carrier(self):
+        return self.page.get_by_test_id(self.carriers_button_id)
 
     def accept_comparison(self):
         return self.page.get_by_role("button", name="Accept")

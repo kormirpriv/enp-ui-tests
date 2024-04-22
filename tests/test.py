@@ -1,5 +1,3 @@
-import sys
-import time
 import pytest
 import random
 from pages.fleet_page import *
@@ -9,6 +7,9 @@ from playwright.sync_api import Page, expect
 import re
 from PIL import Image
 import io
+import logging
+
+LOGGER = logging.getLogger(__name__)
 
 
 @pytest.mark.xdist_group(name="group1")
@@ -41,11 +42,12 @@ def test_items_on_list(page: Page):
 
         assert (
             manifest_table.assignment_table().is_visible()
-
         ), "Manifest table is not visible."
-        assert (
-            page.get_by_role("button", name=f"Truck {truck_id}").is_visible()
-        ), "Truck ID in manifest does not match the one selected from the list."
+        assert page.get_by_role(
+            "button", name=f"Truck {truck_id}"
+        ).is_visible(), (
+            "Truck ID in manifest does not match the one selected from the list."
+        )
         assert fleet.truck_id_on_pin(
             truck_id
         ).is_visible(), "Pin with selected Truck is not visible on the map."
@@ -97,7 +99,9 @@ def test_run_assignment(page: Page):
         while fleet.loading_monit().is_visible():
             page.wait_for_timeout(30000)
 
-        assert not page.get_by_text("Request failed with status").is_visible(), "Run assignment ended up with error. "
+        assert not page.get_by_text(
+            "Request failed with status"
+        ).is_visible(), "Run assignment ended up with error. "
         assert not run_assignment.apply().is_visible()
 
         assert manifest_table.assignment_table().is_visible()
@@ -362,7 +366,7 @@ def test_filtering_by_status(page: Page):
 
                         for s in statuses:
                             assert (
-                                    statuses_list[status] in s.text_content()
+                                statuses_list[status] in s.text_content()
                             ), f"Unccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
                         freight.locations_return().click()
 
@@ -374,7 +378,7 @@ def test_filtering_by_status(page: Page):
 
                     for s in statuses:
                         assert (
-                                statuses_list[status] in s.text_content()
+                            statuses_list[status] in s.text_content()
                         ), f"Unccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
 
                 freight.close_freight_detail().click()
@@ -457,7 +461,7 @@ def test_filtering_by_id(page: Page):
 
                         for s in manifests:
                             assert (
-                                    s.text_content() == manifest
+                                s.text_content() == manifest
                             ), f"Unccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
 
                         freight.locations_return().click()
@@ -470,7 +474,7 @@ def test_filtering_by_id(page: Page):
 
                     for s in manifests:
                         assert (
-                                s.text_content() == manifest
+                            s.text_content() == manifest
                         ), f"Unccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
 
                 freight.close_freight_detail().click()
@@ -558,13 +562,13 @@ def test_filtering_by_weight_length(page: Page):
                             matches = re.findall(r"\b\d+\b", s.text_content())
                             numeric_part = int(matches[0])
                             assert (
-                                    300 >= numeric_part >= 200
+                                300 >= numeric_part >= 200
                             ), f"Unccorect length of haul after filtering - should be between 200 and 300 instead of {numeric_part} "
                         for s in weight:
                             matches = re.findall(r"\b\d+\b", s.text_content())
                             numeric_part = int(matches[0])
                             assert (
-                                    800 >= numeric_part >= 200
+                                800 >= numeric_part >= 200
                             ), f"Unccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
 
                         freight.locations_return().click()
@@ -580,13 +584,13 @@ def test_filtering_by_weight_length(page: Page):
                         matches = re.findall(r"\b\d+\b", s.text_content())
                         numeric_part = int(matches[0])
                         assert (
-                                300 >= numeric_part >= 200
+                            300 >= numeric_part >= 200
                         ), f"Unccorect length of haul after filtering - should be between 200 and 300 instead of {numeric_part} "
                     for s in weight:
                         matches = re.findall(r"\b\d+\b", s.text_content())
                         numeric_part = int(matches[0])
                         assert (
-                                800 >= numeric_part >= 200
+                            800 >= numeric_part >= 200
                         ), f"Unccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
 
                 freight.close_freight_detail().click()
@@ -656,8 +660,9 @@ def test_actual_assignment(page):
 
                 assignments = assignment_table.actual_assignment().all()
 
-                assert len(
-                    assignments) <= 1, f"Truck can only have at most one actual assignment, but found {len(assignments)}."
+                assert (
+                    len(assignments) <= 1
+                ), f"Truck can only have at most one actual assignment, but found {len(assignments)}."
 
         fleet.truck_button_manifest().click()
         carriers.carriers_button().click()
@@ -676,17 +681,21 @@ def test_show_critical(page):
 
     trucks = fleet.fleet_list()
 
-    critical_truck_id = ''
-    manifest = ''
+    critical_truck_id = ""
+    manifest = ""
     for truck in trucks:
         truck_id = truck.text_content()
         page.get_by_text(truck_id).first.wait_for(state="visible")
         page.get_by_text(truck_id).first.click()
         page.wait_for_timeout(3000)
 
-        if page.get_by_test_id("assignment-current").is_visible() and not page.get_by_test_id(
-                "assignment-current").get_by_test_id("ErrorIcon").is_visible():
-            page.get_by_test_id("assignment-current").locator('.mnfst').click()
+        if (
+            page.get_by_test_id("assignment-current").is_visible()
+            and not page.get_by_test_id("assignment-current")
+            .get_by_test_id("ErrorIcon")
+            .is_visible()
+        ):
+            page.get_by_test_id("assignment-current").locator(".mnfst").click()
             page.wait_for_timeout(4000)
             page.get_by_label("Mark as Critical Load").first.click()
             # manifest_table.critical().first.click()
@@ -701,7 +710,7 @@ def test_show_critical(page):
     fleet.is_critical().click()
     page.wait_for_timeout(5000)
 
-    if critical_truck_id != '':
+    if critical_truck_id != "":
         trucks = fleet.fleet_list()
         for truck in trucks:
             truck_id = truck.text_content()
@@ -709,9 +718,18 @@ def test_show_critical(page):
             if truck_id == critical_truck_id:
                 page.get_by_text(truck_id).first.click()
 
-                assert page.get_by_test_id("assignment-current").page.get_by_test_id("ErrorIcon").is_visible()
+                assert (
+                    page.get_by_test_id("assignment-current")
+                    .page.get_by_test_id("ErrorIcon")
+                    .is_visible()
+                )
                 page.get_by_test_id("assignment-current").click()
-                assert manifest == page.get_by_test_id("manifest-table_cell_manifest-id").first.text_content()
+                assert (
+                    manifest
+                    == page.get_by_test_id(
+                        "manifest-table_cell_manifest-id"
+                    ).first.text_content()
+                )
                 break
 
 
@@ -736,19 +754,22 @@ def test_login(browser, url, username, password):
 
     page_.wait_for_timeout(5000)
 
-    assert page_.get_by_text("We can't seem to find your").is_visible(), "Login failed message not found"
+    assert page_.get_by_text(
+        "We can't seem to find your"
+    ).is_visible(), "Login failed message not found"
 
     login_page.login(username, password)
 
     page_.wait_for_timeout(5000)
 
-    assert not page_.get_by_text("We can't seem to find your").is_visible() and page_.get_by_test_id(
-        "truck-list-container").is_visible(), "User logged in"
+    assert (
+        not page_.get_by_text("We can't seem to find your").is_visible()
+        and page_.get_by_test_id("truck-list-container").is_visible()
+    ), "User logged in"
     page_.wait_for_timeout(5000)
 
 
 def test_comparison_view(page):
-
     """
     TC - 12817
     Given: The user is logged in
@@ -783,15 +804,15 @@ def test_comparison_view(page):
     trucks = fleet.fleet_list()
     page.wait_for_timeout(3000)
 
-    trucks[1].locator('div > button').click()
-    truck_id_second = trucks[1].get_by_test_id('truck-name').text_content()
+    trucks[1].locator("div > button").click()
+    truck_id_second = trucks[1].get_by_test_id("truck-name").text_content()
 
     fleet.compare().click()
     fleet.accept_comparison().click()
 
     assert fleet.truck_data_comparison().is_visible()
 
-    truck_ids = page.locator('div.MuiStack-root.css-z0j22 > h6').all()
+    truck_ids = page.locator("div.MuiStack-root.css-z0j22 > h6").all()
 
     assert truck_ids[0].text_content() == truck_id_first
     assert truck_ids[1].text_content() == truck_id_second
@@ -800,20 +821,57 @@ def test_comparison_view(page):
 
         fleet.high_utilization_filter().click()
 
-        assert fleet.side_menu_bar().is_visible(), "Side bar menu is not visible. Page went blank."
+        assert (
+            fleet.side_menu_bar().is_visible()
+        ), "Side bar menu is not visible. Page went blank."
 
         fleet.medium_utilization_filter().click()
 
-        assert fleet.side_menu_bar().is_visible(), "Side bar menu is not visible. Page went blank."
+        assert (
+            fleet.side_menu_bar().is_visible()
+        ), "Side bar menu is not visible. Page went blank."
 
         fleet.low_utilization_filter().click()
 
-        assert fleet.side_menu_bar().is_visible(), "Side bar menu is not visible. Page went blank."
+        assert (
+            fleet.side_menu_bar().is_visible()
+        ), "Side bar menu is not visible. Page went blank."
 
         if i % 2 == 0:
-            expect(fleet.all_filters()).to_contain_text("3"), f"The number of selected utilization filters is not correct. Should be 3."
+            expect(fleet.all_filters()).to_contain_text(
+                "3"
+            ), f"The number of selected utilization filters is not correct. Should be 3."
         else:
-            expect(fleet.all_filters()).not_to_contain_text("3"), f"The number of selected utilization filters is not correct. Should be 0."
+            expect(fleet.all_filters()).not_to_contain_text(
+                "3"
+            ), f"The number of selected utilization filters is not correct. Should be 0."
 
+
+def test_carrier_filter(page):
+    """
+    TC - 14041
+    Given: The user is logged in
+    When: The User clicks on carrier filter button
+    THEN: The list with all available carriers will be shown: Christenson, Enru, Frasier, Hogan and Salem
+    """
+
+    fleet = FleetPage(page)
+    fleet.carrier().click()
+
+    assert fleet.get_by_label("Christenson").is_visible(), LOGGER.error(
+        "Christenson is not visible in Carrier filter!"
+    )
+    assert fleet.get_by_label("Enru").is_visible(), LOGGER.error(
+        "Enru is not visible in Carrier filter!"
+    )
+    assert fleet.get_by_label("Frasier").is_visible(), LOGGER.error(
+        "Frasier is not visible in Carrier filter!"
+    )
+    assert fleet.get_by_label("Hogan").is_visible(), LOGGER.error(
+        "Hogan is not visible in Carrier filter!"
+    )
+    assert fleet.get_by_label("Salem").is_visible(), LOGGER.error(
+        "Salem is not visible in Carrier filter!"
+    )
 
 
