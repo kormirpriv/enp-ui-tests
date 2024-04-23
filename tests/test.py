@@ -1,5 +1,6 @@
 import pytest
 import random
+from pages.base_page import *
 from pages.fleet_page import *
 from pages.my_freight_page import *
 from pages.login_page import *
@@ -1049,3 +1050,81 @@ def test_track_and_trace_view(page, assert_snapshot):
     assert track_and_trace.search().is_visible(), LOGGER.error(
         "Search bar is not visible."
     )
+
+
+def test_pagination(page):
+    """
+    TC - 14264
+    Given: The user is logged in
+    When: The User go through the trucks list and clicks on Actual Assignment that has more than 5 manifests
+    THEN: The list of manifests will be shown
+    AND: The user can change the number of rows per page
+    THEN: List is displaying set amount of manifests
+    """
+    fleet = FleetPage(page)
+    assignment_table = AssignmentTable(page)
+    manifest_table = ManifestTable(page)
+    page.wait_for_timeout(10000)
+    trucks = fleet.fleet_list()
+    assert len(trucks) > 0, "Number of trucks should be greater than 0."
+
+    for truck in trucks:
+        truck_id = truck.text_content()
+        page.get_by_text(truck_id).first.wait_for(state="visible")
+        page.wait_for_timeout(3000)
+        page.get_by_text(truck_id).first.click()
+
+        assignments = assignment_table.actual_assignment().all()
+        assert (
+            len(assignments) <= 1
+        ), f"Truck can only have at most one actual assignment, but found {len(assignments)}."
+
+        if len(assignments) > 0:
+
+            manifests = assignments[0].locator('[class="mnfst"]').all()
+            page.wait_for_timeout(3000)
+
+            if len(manifests) > 5:
+                assignments[0].click()
+                page.wait_for_timeout(5000)
+                number_of_manifests = len(manifest_table.manifest_list())
+                page.wait_for_timeout(5000)
+                assert number_of_manifests == 5, (
+                    f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
+                    f" Set default 5 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
+                )
+
+                manifest_table.rows_per_page().click()
+                manifest_table.ten_rows_per_page().click()
+                number_of_manifests = len(manifest_table.manifest_list())
+
+                if manifest_table.number_of_all_manifests() < 10:
+                    assert (
+                        number_of_manifests == manifest_table.number_of_all_manifests()
+                    ), (
+                        f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
+                        f" Set 10 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
+                    )
+
+                else:
+                    assert number_of_manifests == 10, (
+                        f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
+                        f" Set 10 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
+                    )
+
+                manifest_table.rows_per_page().click()
+                manifest_table.twenty_five_rows_per_page().click()
+                number_of_manifests = len(manifest_table.manifest_list())
+
+                if manifest_table.number_of_all_manifests() < 25:
+                    assert (
+                        number_of_manifests == manifest_table.number_of_all_manifests()
+                    ), (
+                        f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
+                        f" Set 25 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
+                    )
+                else:
+                    assert number_of_manifests == 25, (
+                        f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
+                        f" Set 25 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
+                    )

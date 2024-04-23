@@ -154,34 +154,6 @@ class AssignmentTable(FleetPage):
         return self.page.get_by_test_id(self.current_assignment_id)
 
 
-class ManifestTable(BasePage):
-    def __init__(self, page):
-        super().__init__(page)
-        self.manifest_status_id = "manifest-table_cell_status"
-        self.manifest_id = "manifest-table_cell_manifest-id"
-        self.length_of_haul_id = "manifest-table_cell_length-of-haul"
-        self.weight_id = "manifest-table_cell_weight"
-        self.critical_label = "Mark as Critical Load"
-
-    def manifest_status_list(self):
-        return self.page.get_by_test_id(self.manifest_status_id).all()
-
-    def next_page(self):
-        return self.page.get_by_label("Go to next page")
-
-    def manifest_list(self):
-        return self.page.get_by_test_id(self.manifest_id).locator(".mnfst").all()
-
-    def length_of_haul_list(self):
-        return self.page.get_by_test_id(self.length_of_haul_id).all()
-
-    def weight_list(self):
-        return self.page.get_by_test_id(self.weight_id).all()
-
-    def critical(self):
-        return self.page.get_by_label(self.critical_label)
-
-
 class RunAssignment(FleetPage):
 
     def __init__(self, page):
