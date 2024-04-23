@@ -3,6 +3,7 @@ import random
 from pages.fleet_page import *
 from pages.my_freight_page import *
 from pages.login_page import *
+from pages.track_and_trace import *
 from pages.external_freight_page import *
 from playwright.sync_api import Page, expect
 import re
@@ -886,12 +887,14 @@ def test_fleet_view(page, assert_snapshot):
 
     fleet = FleetPage(page)
     page.wait_for_timeout(8000)
-    fleet_button = page.get_by_role("button", name="Fleet", exact=True).screenshot(caret='initial')
+    fleet_button = page.get_by_role("button", name="Fleet", exact=True).screenshot(
+        caret="initial"
+    )
     page.wait_for_timeout(3000)
 
-    assert_snapshot(
-        fleet_button, "menu_bar/fleet_chosen.png"
-    ), LOGGER.error("Fleet option on menu is not highlighted or has changed.")
+    assert_snapshot(fleet_button, "menu_bar/fleet_chosen.png"), LOGGER.error(
+        "Fleet option on menu is not highlighted or has changed."
+    )
 
     assert fleet.side_menu_bar().is_visible(), LOGGER.error(
         "Side menu bar is not visible"
@@ -923,9 +926,9 @@ def test_freight_view(page, assert_snapshot):
     freight_button = freight.freight().screenshot()
     page.wait_for_timeout(3000)
 
-    assert_snapshot(
-        freight_button, "menu_bar/freight_chosen.png"
-    ), LOGGER.error("Freight option on menu is not highlighted or has changed")
+    assert_snapshot(freight_button, "menu_bar/freight_chosen.png"), LOGGER.error(
+        "Freight option on menu is not highlighted or has changed"
+    )
 
     assert freight.side_menu_bar().is_visible(), LOGGER.error(
         "Side menu bar is not visible"
@@ -1010,3 +1013,39 @@ def test_external_freight_view(page, assert_snapshot):
         "Northwest direction is not visible on External Freight summary"
     )
 
+
+def test_track_and_trace_view(page, assert_snapshot):
+    """
+    TC - 15325
+    Given: The user is logged in
+    When: The User goes into T&T view
+    THEN: The list with actual assignments should be shown
+    AND: The Track & Trace on the menu bar will be highlighted
+    """
+
+    track_and_trace = TrackAndTracePage(page)
+    track_and_trace.track_and_trace().click()
+    page.wait_for_timeout(8000)
+    track_and_trace_button = track_and_trace.track_and_trace().screenshot()
+
+    page.wait_for_timeout(8000)
+
+    assert_snapshot(
+        track_and_trace_button, "menu_bar/track_and_trace_chosen.png"
+    ), LOGGER.error("T&T option on menu is not highlighted or has changed")
+
+    assert track_and_trace.side_menu_bar().is_visible(), LOGGER.error(
+        "Side menu bar is not visible"
+    )
+
+    assert len(track_and_trace.table()) > 0, LOGGER.error("No data in table.")
+
+    page.wait_for_timeout(6000)
+    assert track_and_trace.trucks_number() == len(
+        track_and_trace.table()
+    ), LOGGER.error(
+        "Number of items in the table is different from the number of trucks."
+    )
+    assert track_and_trace.search().is_visible(), LOGGER.error(
+        "Search bar is not visible."
+    )

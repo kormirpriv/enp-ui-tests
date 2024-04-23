@@ -7,7 +7,6 @@ class FleetPage(BasePage):
 
     def __init__(self, page):
         super().__init__(page)
-        self.page = page
         self.layers_panel_fleet_button = None
         self.layers_panel_freight_button = None
         self.layers_panel_external_freight_button = None

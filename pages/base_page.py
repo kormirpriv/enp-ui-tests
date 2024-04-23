@@ -7,7 +7,7 @@ class BasePage(Page):
         self.page = page
         self.side_menu_id = '[class="sidebar--menu"]'
 
-    def truck_and_trace(self):
+    def track_and_trace(self):
         return self.page.get_by_role("button", name="Track & Trace")
 
     def fleet(self):
