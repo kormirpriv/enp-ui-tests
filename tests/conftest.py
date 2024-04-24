@@ -3,8 +3,11 @@ from playwright.sync_api import Page, sync_playwright
 
 
 def pytest_addoption(parser):
-    parser.addoption("--env", action="store",
-                     help="Is UI run on [test, env] environment or from container")
+    parser.addoption(
+        "--env",
+        action="store",
+        help="Is UI run on [test, env] environment or from container",
+    )
     parser.addoption("--username", action="store", help="Username")
     parser.addoption("--password", action="store", help="Password")
     parser.addoption("--url", action="store", help="Url to resource")
@@ -40,7 +43,7 @@ def browser():
 
 @pytest.fixture
 def page(browser, env, username, password, url):
-    if env == 'True':
+    if env == "True":
         page = browser.new_page()
         page.goto(url)
         page.get_by_placeholder("Email Address").click()

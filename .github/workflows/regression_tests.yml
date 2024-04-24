@@ -1,19 +1,33 @@
 name: UI regression tests
 
 on:
+  schedule:
+    - cron: '0 1 * * *' # Run every day at 1am UTC (2am CET)
   workflow_dispatch:
     inputs:
       environment:
         type: choice
-        description: Environment
+        description: 'Select environment (Testing or Pre-production)'
+        default: 'Testing'
         options:
           - Testing
-          - Preprod
+          - Pre-production
+      test-type:
+        type: choice
+        description: 'Choose type of tests to run'
+        default: 'all'
+        options:
+          - all
+          - external_freight
+          - login
+          - freight
+          - fleet
+          - track_and_trace
 
 jobs:
-  Testing:
+  run_tests:
+    name: Run ${{ inputs.test-type }} Tests on ${{ inputs.environment }} Environment
     runs-on: ubuntu-latest
-    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'Testing')
     steps:
       - name: Check out repository code
         uses: actions/checkout@v4
@@ -23,18 +37,7 @@ jobs:
           playwright install
       - name: Test execution
         run: |
-          pytest -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{ secrets.UI_TEST_USER_PASSWORD }}" --url=https://test.actnx.enru.io/ tests/test.py -s -n 2
-
-  Preprod:
-    runs-on: ubuntu-latest
-    if: (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'Preprod')
-    steps:
-      - name: Check out repository code
-        uses: actions/checkout@v4
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-      - name: Test execution
-        run: |
-          pytest -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{ secrets.UI_TEST_USER_PASSWORD }}" --url=https://actnx.enru.io/ tests/test.py -s -n 2
-
+          pytest -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{ secrets.UI_TEST_USER_PASSWORD }}" \
+                          --url="https://${{ inputs.environment == 'Testing' && 'test.' || '' }}actnx.enru.io/" \
+                          "tests/${{ inputs.test-type != 'all' && format('{0}_tests', inputs.test-type) || '' }}" \
+                          -s -n 2

@@ -66,4 +66,7 @@ class ManifestTable(BasePage):
 
     def number_of_all_manifests(self):
         return int(
-            self.page.locator('[class="MuiTablePagination-displayedRows css-qheky9"]').text_content().split(" ")[2])
+            self.page.locator('[class="MuiTablePagination-displayedRows css-qheky9"]')
+            .text_content()
+            .split(" ")[2]
+        )
