@@ -26,12 +26,9 @@ def test_items_on_list(page: Page):
     """
     fleet = FleetPage(page)
     manifest_table = AssignmentTable(page)
-
-    truck_list_test_id = "truck-list-container"
-
-    page.wait_for_selector(f'[data-testid="{truck_list_test_id}"]')
-    page.wait_for_timeout(8000)
+    page.wait_for_timeout(10000)
     trucks = fleet.fleet_list()
+    page.wait_for_timeout(10000)
     assert len(trucks) > 0, "Number of trucks should be greater than 0."
 
     i = 0
@@ -145,9 +142,9 @@ def test_pin_on_map(page: Page):
     truck_details = TruckDetails(page)
     fleet_popup = FleetPopupInfo(page)
 
-    page.wait_for_timeout(3000)
-
     div_elements = fleet.list_of_truck_pins()
+
+    page.wait_for_timeout(8000)
 
     start_range = 2
     end_range = len(div_elements)
