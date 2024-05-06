@@ -26,7 +26,7 @@ on:
 
 jobs:
   run_tests:
-    name: Run ${{ inputs.test-type }} Tests on ${{ inputs.environment }} Environment
+    name: Run ${{ (inputs.test-type == 'all' || inputs.test-type == '') && 'all' || inputs.test-type }} Tests on ${{ (inputs.environment == 'Testing' || inputs.environment == '')  && 'Testing' || 'Preproduction' }} Environment
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository code
@@ -38,6 +38,6 @@ jobs:
       - name: Test execution
         run: |
           pytest -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{ secrets.UI_TEST_USER_PASSWORD }}" \
-                          --url="https://${{ inputs.environment == 'Testing' && 'test.' || '' }}actnx.enru.io/" \
-                          "tests/${{ inputs.test-type != 'all' && format('{0}_tests', inputs.test-type) || '' }}" \
+                          --url="https://${{ (inputs.environment == 'Testing' || inputs.environment == '')  && 'test.' || '' }}actnx.enru.io/" \
+                          tests/${{ (inputs.test-type == 'all' || inputs.test-type == '' ) && ' ' || format('{0}_tests', inputs.test-type) }} \
                           -s -n 2
