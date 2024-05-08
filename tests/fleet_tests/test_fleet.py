@@ -10,6 +10,37 @@ import logging
 LOGGER = logging.getLogger(__name__)
 
 
+def fleet_list(page):
+    fleet = FleetPage(page)
+    page.wait_for_timeout(10000)
+    last = 0
+
+    for i in range((fleet.truck_count() // 10) + 1):
+
+        f_list = fleet.fleet_list()
+
+        ids = [i.text_content() for i in f_list]
+        if i > 0 and ids.index(last) == len(ids) - 1:
+            break
+
+        start = ids.index(last) + 1 if i > 0 and last in ids else 0
+
+        if i > 0:
+            if last in ids:
+                start = ids.index(last) + 1
+        else:
+            start = 0
+
+        for j in range(start, len(ids)):
+            page.get_by_text(ids[j], exact=True).first.click()
+            yield ids[j]
+            page.mouse.move(200, 200)
+            page.mouse.wheel(delta_x=0, delta_y=250)
+
+        last = ids[len(ids) - 1]
+        page.wait_for_timeout(10000)
+
+
 def check_visibility(self, popup):
     truck_without_driver = popup.person_off().is_visible
 
@@ -75,21 +106,14 @@ class TestFleet:
         Than: Manifest list for given truck wil be shown
         And: Truck will be marked on the map
         """
-        fleet = FleetPage(page)
+
+        list_gen = fleet_list(page)
         manifest_table = AssignmentTable(page)
-
-        truck_list_test_id = "truck-list-container"
-
-        page.wait_for_selector(f'[data-testid="{truck_list_test_id}"]')
+        fleet = FleetPage(page)
         page.wait_for_timeout(10000)
-        trucks = fleet.fleet_list()
-        page.wait_for_timeout(10000)
-        assert len(trucks) > 0, "Number of trucks should be greater than 0."
-
         i = 0
 
-        for truck in trucks:
-            truck_id = truck.text_content()
+        for truck_id in list_gen:
             page.get_by_text(truck_id).first.wait_for(state="visible")
             page.get_by_text(truck_id).first.click()
             page.wait_for_timeout(5000)
@@ -106,12 +130,12 @@ class TestFleet:
             assert fleet.truck_id_on_pin(
                 truck_id
             ).is_visible(), "Pin with selected Truck is not visible on the map."
-
             i += 1
 
-        """assert (
-                truck_count == i
-        ), "Number of items on Fleet list does not match truck-list-count-label"""
+        truck_count = fleet.truck_count()
+        assert (
+            truck_count == i
+        ), "Number of items on Fleet list does not match truck-list-count-label"
 
     @pytest.mark.xdist_group(name="group2")
     def test_run_assignment(self, page: Page):
@@ -136,11 +160,11 @@ class TestFleet:
             carriers.apply().click()
 
             page.wait_for_timeout(10000)
-            fleet_list = fleet.fleet_list()
+            fleet_list_ = fleet.fleet_list()
 
-            assert len(fleet_list) > 0, "Carrier has no trucks"
+            assert len(fleet_list_) > 0, "Carrier has no trucks"
 
-            truck = fleet_list[0]
+            truck = fleet_list_[0]
             truck.click()
 
             run_assignment.run_assignment().click()
@@ -286,14 +310,15 @@ class TestFleet:
 
             if len(fleet.fleet_list()) > 0:
 
-                if len(fleet.fleet_list()) < 4:
-                    count = len(fleet.fleet_list())
-                else:
-                    count = 4
+                list_gen = fleet_list(page)
+                fleet = FleetPage(page)
+                page.wait_for_timeout(10000)
+                fleet.close_().click()
+                page.wait_for_timeout(5000)
+                fleet.fleet_button().click()
 
-                for i in range(count):
-                    truck_id = fleet.fleet_list()[i].text_content()
-                    page.get_by_text(truck_id).first.wait_for(state="visible")
+                for truck_id in list_gen:
+
                     page.get_by_text(truck_id).first.click()
 
                     assignments = assignment_table.actual_assignment().all()
@@ -302,7 +327,7 @@ class TestFleet:
                         len(assignments) <= 1
                     ), f"Truck can only have at most one actual assignment, but found {len(assignments)}."
 
-            fleet.truck_button_manifest().click()
+                fleet.truck_button_manifest().click()
             carriers.carriers_button().click()
             page.wait_for_timeout(2000)
             carrier.uncheck()

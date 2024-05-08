@@ -41,7 +41,7 @@ class FleetPage(BasePage):
         self.carriers_button_id = "header_button_carriers"
 
     def fleet_button(self):
-        self.page.get_by_test_id(self.fleet_button_id)
+        return self.page.get_by_test_id(self.fleet_button_id)
 
     def fleet_list(self):
         element_ = self.page.get_by_test_id(self.truck_list_test_id)
