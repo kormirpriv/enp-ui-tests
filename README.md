@@ -1,27 +1,19 @@
 # eno-ui-tests 
-This repository contains tests for testing the UI.
+## This repository contains automated frontend tests for ACTNx.
 
-> To run tests, the UI must be run locally.
+### Tests are scheduled to run everday atm 2 AM CET. 
+#####  It is possible to run them manually from GH actions.
 
-> Clone reposiotory eno-ui https://github.com/MCL-Enru/eno-ui
+### To run locally
+1. Install all depenndecies and libraries:
+  > pip install -r requirements.txt
+2. Install playwright:
+  > playwright install
+3. Run command:
+  > pytest -q --env=True --username= --password= --url=https://test.actnx.enru.io/ tests\
 
-> Install npm with yarn
+###### You have to pass correct username and password in order to login
+It is possible to run only selected tests:
+>  pytest -q --env=True --username= --password= --url=https://test.actnx.enru.io/ -k selected_test tests\selected_directory
 
-> Install all dependencies from package.json -> yarn isntall
-
-> Run server: set "REACT_APP_SKIP_MSAL_AUTH=true" && set "REACT_APP_BASE_URL=http://localhost:3100/api/" && npm start
-
-> In other terminal, run: yarn mocks-server
-
-## Requirements
-- acivated virtual environment
-- installed playwright
-  ` pip install playwright `
-- installed al necessery dependecies:
-` pip install  pip install requirements.txt`
-
-
-
-### To run tests:
-` pytest tests\test.py `
 

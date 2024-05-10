@@ -136,6 +136,7 @@ class AssignmentTable(FleetPage):
         self.no_assignment_id = "manifest-list-modal_label_no-assignments"
         self.actual_assignment_id = "assignment-actual"
         self.current_assignment_id = "assignment-current"
+        self.set_current_button = '[class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeMedium b-set-current css-1r35g39"]'
 
     def assignment_table(self):
         self.page.wait_for_selector(f'[data-testid="{self.assignment_table_id}"]')
@@ -152,6 +153,15 @@ class AssignmentTable(FleetPage):
 
     def current_assignment(self):
         return self.page.get_by_test_id(self.current_assignment_id)
+
+    def set_as_current(self):
+        return self.page.locator(self.set_current_button)
+
+    def confirm(self):
+        return self.page.get_by_text("Confirm")
+
+    def mark_as_current(self):
+        return self.page.get_by_text("Mark as current plan")
 
 
 class RunAssignment(FleetPage):

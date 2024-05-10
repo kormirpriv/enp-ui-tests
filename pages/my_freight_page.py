@@ -131,4 +131,3 @@ class FreightAllFilters(BasePage):
 
     def max_length_of_haul(self):
         return self.page.get_by_test_id(self.max_length_of_haul_id)
-

@@ -607,3 +607,62 @@ class TestFleet:
                             f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
                             f" Set 25 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
                         )
+
+    def test_set__current(self, page):
+        """
+        TC - 8777
+        Given: The user is logged in
+        When: The User go through the trucks list and picks any truck that has possible assignment
+        AND: User set possible assignment as current
+        THEN: The selected assignment is marked as current
+        """
+
+        list_gen = fleet_list(page)
+        assignment_table = AssignmentTable(page)
+        fleet = FleetPage(page)
+        page.wait_for_timeout(10000)
+
+        for truck_id in list_gen:
+            page.wait_for_timeout(5000)
+            if assignment_table.possible_assignment().first.is_visible():
+                manifests = (
+                    assignment_table.possible_assignment().first.locator(".mnfst").all()
+                )
+                page.wait_for_timeout(10000)
+                manifest_list = []
+
+                for m in manifests:
+                    manifest_list.append(m.text_content())
+
+                assignment_table.set_as_current().first.click()
+                assignment_table.confirm().click()
+                page.get_by_role(
+                    "option", name="Distance not calculated correctly", exact=True
+                ).get_by_role("checkbox").check()
+                page.wait_for_timeout(5000)
+                page.locator(".MuiBackdrop-root").click()
+                assignment_table.mark_as_current().click()
+
+                while fleet.loading_monit().is_visible():
+                    page.wait_for_timeout(3000)
+
+                page.wait_for_timeout(10000)
+
+                assert (
+                    assignment_table.current_assignment().first.is_visible()
+                ), f"Did not find current assignment in truck {truck_id}"
+
+                manifests = (
+                    assignment_table.current_assignment().first.locator("mnfst").all()
+                )
+
+                manifest_list_c = []
+
+                for m in manifests:
+                    manifest_list_c.append(m.text_content())
+
+                assert manifest_list == manifest_list_c, LOGGER.error(
+                    f"Current assignment is different than selected. Truck {truck_id}"
+                )
+
+                break
