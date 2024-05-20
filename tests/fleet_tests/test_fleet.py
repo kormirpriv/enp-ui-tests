@@ -134,7 +134,7 @@ class TestFleet:
 
         truck_count = fleet.truck_count()
         assert (
-            truck_count == i
+                truck_count == i
         ), "Number of items on Fleet list does not match truck-list-count-label"
 
     @pytest.mark.xdist_group(name="group2")
@@ -153,10 +153,10 @@ class TestFleet:
         carriers = Carriers(page)
 
         carriers.carriers_button().click()
-        carriers_list = carriers.carriers_list()
+        carriers_list = ['Christenson', 'Hogan', 'Salem']
 
         for carrier in carriers_list:
-            carrier.check()
+            fleet.get_by_label(carrier).check()
             carriers.apply().click()
 
             page.wait_for_timeout(10000)
@@ -167,35 +167,38 @@ class TestFleet:
             truck = fleet_list_[0]
             truck.click()
 
-            run_assignment.run_assignment().click()
-            run_assignment.three_days().click()
-            page.wait_for_timeout(2000)
-            run_assignment.apply().click()
+            for i in range(3, 8):
 
-            page.wait_for_timeout(20000)
+                run_assignment.run_assignment().click()
+                page.get_by_test_id(f"header_button_run-assignments_next-day-{i}").click()
+                page.wait_for_timeout(2000)
+                run_assignment.apply().click()
 
-            while fleet.loading_monit().is_visible():
-                page.wait_for_timeout(30000)
+                page.wait_for_timeout(20000)
 
-            assert not page.get_by_text(
-                "Request failed with status"
-            ).is_visible(), "Run assignment ended up with error. "
-            assert not run_assignment.apply().is_visible()
+                while fleet.loading_monit().is_visible():
+                    page.wait_for_timeout(30000)
 
-            assert manifest_table.assignment_table().is_visible()
+                assert not page.get_by_text(
+                    "Request failed with status"
+                ).is_visible(), "Run assignment ended up with error. "
+                assert not run_assignment.apply().is_visible()
 
-            possible_assignments = manifest_table.possible_assignment().count()
+                assert manifest_table.assignment_table().is_visible()
 
-            if possible_assignments == 0:
-                assert manifest_table.no_assignment().is_visible()
-            else:
-                assert not manifest_table.no_assignment().is_visible()
+                possible_assignments = manifest_table.possible_assignment().count()
+                optimal_assignment = manifest_table.optimal_assignment().count()
+
+                if possible_assignments > 0 or optimal_assignment > 0:
+                    assert not manifest_table.no_assignment().is_visible(), f"Truck {truck.text_content()}. There are possible assignments but also it is showinginformation that there is no possible assignmnets. "
+                else:
+                    assert manifest_table.no_assignment().is_visible(), f"Truck {truck.text_content()}. There is no possible assignmnents for this truck but it is not showing more detailed information about that."
 
             page.get_by_test_id("CloseIcon").click()
             page.get_by_test_id("header_button_fleet").click()
             carriers.carriers_button().click()
             page.wait_for_timeout(4000)
-            carrier.uncheck()
+            fleet.get_by_label(carrier).uncheck()
 
     @pytest.mark.xdist_group(name="group3")
     def test_pin_on_map(self, page: Page):
@@ -219,9 +222,10 @@ class TestFleet:
         truck_details = TruckDetails(page)
         fleet_popup = FleetPopupInfo(page)
 
-        page.wait_for_timeout(3000)
+        page.wait_for_timeout(10000)
 
         div_elements = fleet.list_of_truck_pins()
+        page.wait_for_timeout(10000)
 
         start_range = 2
         end_range = len(div_elements)
@@ -318,13 +322,12 @@ class TestFleet:
                 fleet.fleet_button().click()
 
                 for truck_id in list_gen:
-
                     page.get_by_text(truck_id).first.click()
 
                     assignments = assignment_table.actual_assignment().all()
 
                     assert (
-                        len(assignments) <= 1
+                            len(assignments) <= 1
                     ), f"Truck can only have at most one actual assignment, but found {len(assignments)}."
 
                 fleet.truck_button_manifest().click()
@@ -352,12 +355,12 @@ class TestFleet:
             page.wait_for_timeout(3000)
 
             if (
-                page.get_by_test_id("assignment-current").is_visible()
-                and not page.get_by_test_id("assignment-current")
-                .get_by_test_id("ErrorIcon")
-                .is_visible()
+                    page.get_by_test_id("assignment-current").is_visible()
+                    and not page.get_by_test_id("assignment-current")
+                    .get_by_test_id("ErrorIcon").first
+                    .is_visible()
             ):
-                page.get_by_test_id("assignment-current").locator(".mnfst").click()
+                page.get_by_test_id("assignment-current").locator(".mnfst").first.click()
                 page.wait_for_timeout(4000)
                 page.get_by_label("Mark as Critical Load").first.click()
                 # manifest_table.critical().first.click()
@@ -381,16 +384,16 @@ class TestFleet:
                     page.get_by_text(truck_id).first.click()
 
                     assert (
-                        page.get_by_test_id("assignment-current")
-                        .page.get_by_test_id("ErrorIcon")
+                        page.get_by_test_id("assignment-current").locator('.mnfst')
+                        .page.get_by_test_id("ErrorIcon").first
                         .is_visible()
                     )
                     page.get_by_test_id("assignment-current").click()
                     assert (
-                        manifest
-                        == page.get_by_test_id(
-                            "manifest-table_cell_manifest-id"
-                        ).first.text_content()
+                            manifest
+                            == page.get_by_test_id(
+                        "manifest-table_cell_manifest-id"
+                    ).first.text_content()
                     )
                     break
 
@@ -485,12 +488,6 @@ class TestFleet:
         assert fleet.get_by_label("Christenson").is_visible(), LOGGER.error(
             "Christenson is not visible in Carrier filter!"
         )
-        assert fleet.get_by_label("Enru").is_visible(), LOGGER.error(
-            "Enru is not visible in Carrier filter!"
-        )
-        assert fleet.get_by_label("Frasier").is_visible(), LOGGER.error(
-            "Frasier is not visible in Carrier filter!"
-        )
         assert fleet.get_by_label("Hogan").is_visible(), LOGGER.error(
             "Hogan is not visible in Carrier filter!"
         )
@@ -507,11 +504,11 @@ class TestFleet:
         """
 
         fleet = FleetPage(page)
-        page.wait_for_timeout(8000)
+        page.wait_for_timeout(10000)
         fleet_button = page.get_by_role("button", name="Fleet", exact=True).screenshot(
             caret="initial"
         )
-        page.wait_for_timeout(3000)
+        page.wait_for_timeout(8000)
 
         assert_snapshot(fleet_button, "menu_bar/fleet_chosen.png"), LOGGER.error(
             "Fleet option on menu is not highlighted or has changed."
@@ -541,8 +538,9 @@ class TestFleet:
         fleet = FleetPage(page)
         assignment_table = AssignmentTable(page)
         manifest_table = ManifestTable(page)
-        page.wait_for_timeout(10000)
+        page.wait_for_timeout(15000)
         trucks = fleet.fleet_list()
+        page.wait_for_timeout(15000)
         assert len(trucks) > 0, "Number of trucks should be greater than 0."
 
         for truck in trucks:
@@ -553,7 +551,7 @@ class TestFleet:
 
             assignments = assignment_table.actual_assignment().all()
             assert (
-                len(assignments) <= 1
+                    len(assignments) <= 1
             ), f"Truck can only have at most one actual assignment, but found {len(assignments)}."
 
             if len(assignments) > 0:
@@ -577,8 +575,8 @@ class TestFleet:
 
                     if manifest_table.number_of_all_manifests() < 10:
                         assert (
-                            number_of_manifests
-                            == manifest_table.number_of_all_manifests()
+                                number_of_manifests
+                                == manifest_table.number_of_all_manifests()
                         ), (
                             f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
                             f" Set 10 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
@@ -596,8 +594,8 @@ class TestFleet:
 
                     if manifest_table.number_of_all_manifests() < 25:
                         assert (
-                            number_of_manifests
-                            == manifest_table.number_of_all_manifests()
+                                number_of_manifests
+                                == manifest_table.number_of_all_manifests()
                         ), (
                             f"Truck id: {truck_id}. Number of displayed manifests differs from set amount of manifests"
                             f" Set 25 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
@@ -608,7 +606,7 @@ class TestFleet:
                             f" Set 25 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
                         )
 
-    def test_set__current(self, page):
+    def test_set_as_current(self, page, assert_snapshot):
         """
         TC - 8777
         Given: The user is logged in
@@ -625,17 +623,26 @@ class TestFleet:
         for truck_id in list_gen:
             page.wait_for_timeout(5000)
             if assignment_table.possible_assignment().first.is_visible():
+                page.wait_for_timeout(10000)
+
                 manifests = (
-                    assignment_table.possible_assignment().first.locator(".mnfst").all()
+                    assignment_table.possible_assignment().last.locator(".mnfst").all()
                 )
                 page.wait_for_timeout(10000)
+
                 manifest_list = []
 
                 for m in manifests:
                     manifest_list.append(m.text_content())
 
-                assignment_table.set_as_current().first.click()
+                page.wait_for_timeout(5000)
+                page.wait_for_timeout(5000)
+                page.get_by_test_id("assignment-table_mark-as-current_button").last.click()
+                page.wait_for_timeout(5000)
                 assignment_table.confirm().click()
+                page.wait_for_timeout(5000)
+
+                page.get_by_role("combobox").click()
                 page.get_by_role(
                     "option", name="Distance not calculated correctly", exact=True
                 ).get_by_role("checkbox").check()
@@ -652,17 +659,21 @@ class TestFleet:
                     assignment_table.current_assignment().first.is_visible()
                 ), f"Did not find current assignment in truck {truck_id}"
 
+                page.wait_for_timeout(10000)
+
                 manifests = (
-                    assignment_table.current_assignment().first.locator("mnfst").all()
+                    assignment_table.current_assignment().locator(".mnfst").all()
                 )
+                page.wait_for_timeout(5000)
 
-                manifest_list_c = []
-
+                current_manifests = []
+                page.wait_for_timeout(5000)
                 for m in manifests:
-                    manifest_list_c.append(m.text_content())
+                    current_manifests.append(m.text_content())
 
-                assert manifest_list == manifest_list_c, LOGGER.error(
+                assert manifest_list == current_manifests, LOGGER.error(
                     f"Current assignment is different than selected. Truck {truck_id}"
                 )
 
                 break
+

@@ -25,7 +25,7 @@ def test_freight_view(page, assert_snapshot):
     freight.freight().click()
     page.wait_for_timeout(8000)
     freight_button = freight.freight().screenshot()
-    page.wait_for_timeout(3000)
+    page.wait_for_timeout(5000)
 
     assert_snapshot(freight_button, "menu_bar/freight_chosen.png"), LOGGER.error(
         "Freight option on menu is not highlighted or has changed"
@@ -42,14 +42,8 @@ def test_freight_view(page, assert_snapshot):
     assert freight.assigned_loads().is_visible(), LOGGER.error(
         "Missing assigned loads tab in Loads list."
     )
-    assert freight.completed_loads().is_visible(), LOGGER.error(
-        "Missing completed loads tab in Loads list."
-    )
     assert freight.dispatched_loads().is_visible(), LOGGER.error(
         "Missing dispatched loads tab in Loads list."
-    )
-    assert freight.pending_loads().is_visible(), LOGGER.error(
-        "Missing pending loads tab in Loads list."
     )
     assert freight.unassigned_loads().is_visible(), LOGGER.error(
         "Missing unassigned loads tab in Loads list."
@@ -137,10 +131,9 @@ def test_filtering_by_status(page: Page):
     all_filters.manifest_status().click()
     statuses_list = [
         "A - Assigned",
-        "C - Completed",
         "D - Dispatched",
-        "P - Pending",
         "U - Unassigned",
+        "X - Cancelled"
     ]
     status = random.randint(0, len(statuses_list) - 1)
     page.wait_for_timeout(3000)

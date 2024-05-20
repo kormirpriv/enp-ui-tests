@@ -137,6 +137,7 @@ class AssignmentTable(FleetPage):
         self.actual_assignment_id = "assignment-actual"
         self.current_assignment_id = "assignment-current"
         self.set_current_button = '[class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeMedium b-set-current css-1r35g39"]'
+        self.optimal_assignment_id = "assignment-optimal"
 
     def assignment_table(self):
         self.page.wait_for_selector(f'[data-testid="{self.assignment_table_id}"]')
@@ -153,6 +154,9 @@ class AssignmentTable(FleetPage):
 
     def current_assignment(self):
         return self.page.get_by_test_id(self.current_assignment_id)
+
+    def optimal_assignment(self):
+        return self.page.get_by_test_id(self.optimal_assignment_id)
 
     def set_as_current(self):
         return self.page.locator(self.set_current_button)

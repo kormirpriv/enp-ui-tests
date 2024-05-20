@@ -37,7 +37,7 @@ jobs:
           playwright install
       - name: Test execution
         run: |
-          pytest -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{  inputs.environment == 'Pre-production' && secrets.UI_USER_PREPROD_PASSWORD || secrets.UI_USER_TEST_PASSWORD  }}" \
+          pytest --log-cli-level=INFO -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{  inputs.environment == 'Pre-production' && secrets.UI_USER_PREPROD_PASSWORD || secrets.UI_USER_TEST_PASSWORD  }}" \
                           --url="https://${{ (inputs.environment == 'Testing' || inputs.environment == '')  && 'test.' || '' }}actnx.enru.io/" \
                           tests/${{ (inputs.test-type == 'all' || inputs.test-type == '' ) && ' ' || format('{0}_tests', inputs.test-type) }} \
-                          -s -n 2
+                          -s -n auto
