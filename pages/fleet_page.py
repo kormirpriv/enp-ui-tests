@@ -311,3 +311,34 @@ class FleetPopupInfo(BasePopup):
 
     def hide_actual_assignment(self):
         return self.popup_locator.get_by_role("button", name="Hide Actual Assignment")
+
+
+class AllFiltersFleet(FleetPage):
+    def __init__(self, page):
+        super().__init__(page)
+        self.apply_button = "all-filters-popup_button_apply"
+        self.low_util_button = (
+            "all-filters-popup_button_truck-utilization_option_low-utilization"
+        )
+        self.medium_util_button = (
+            "all-filters-popup_button_truck-utilization_option_medium-utilization"
+        )
+        self.high_util_button = (
+            "all-filters-popup_button_truck-utilization_option_high-utilization"
+        )
+        self.close_id = ".all-filters-container > button"
+
+    def apply(self):
+        return self.page.get_by_test_id(self.apply_button)
+
+    def low_utilization_filter(self):
+        return self.page.get_by_test_id(self.low_util_button)
+
+    def medium_utilization_filter(self):
+        return self.page.get_by_test_id(self.medium_util_button)
+
+    def high_utilization_filter(self):
+        return self.page.get_by_test_id(self.high_util_button)
+
+    def close_all_filters(self):
+        return self.page.locator(self.close_id)

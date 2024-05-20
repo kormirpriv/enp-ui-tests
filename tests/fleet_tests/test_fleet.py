@@ -606,6 +606,7 @@ class TestFleet:
                             f" Set 25 rows per page, Total number of all manifests in this assignment: {manifest_table.number_of_all_manifests()} but is showing {number_of_manifests}"
                         )
 
+    @pytest.mark.test_case_id("8777")
     def test_set_as_current(self, page, assert_snapshot):
         """
         TC - 8777
@@ -676,4 +677,91 @@ class TestFleet:
                 )
 
                 break
+
+    @pytest.mark.test_case_id("14517")
+    def test_utilization_filters(self, page):
+        """
+        TC - 14517
+        Given: The user is logged in
+        When: The User go to All Filters Tab and select some the utilization filters to filter
+        THEN: The map will show only trucks with selected utilization
+        """
+
+        fleet = FleetPage(page)
+        all_filters = AllFiltersFleet(page)
+
+        page.wait_for_timeout(15000)
+        truck_count = fleet.truck_count()
+        page.wait_for_timeout(10000)
+
+        fleet.all_filters().click()
+
+        all_filters.low_utilization_filter().click()
+        all_filters.apply().click()
+        all_filters.close_all_filters().click()
+
+        page.wait_for_timeout(10000)
+
+        assert (
+            len(page.query_selector_all('div[class*="utilization-medium"]')) == 0
+        ), "Map shows trucks with medium utilization but selected low utilization"
+        assert (
+            len(page.query_selector_all('div[class*="utilization-high"]')) == 0
+        ), "Map shows trucks with high utilization but selected low utilization"
+
+        low_util_trucks = len(page.query_selector_all('div[class*="utilization-low"]'))
+        truck_count -= low_util_trucks
+
+        fleet.all_filters().click()
+        all_filters.low_utilization_filter().click()
+        all_filters.medium_utilization_filter().click()
+        all_filters.apply().click()
+        all_filters.close_all_filters().click()
+
+        page.wait_for_timeout(10000)
+
+        assert (
+            len(page.query_selector_all('div[class*="utilization-high"]')) == 0
+        ), "Map shows trucks with high utilization but selected medium utilization"
+        assert (
+            len(page.query_selector_all('div[class*="utilization-low"]')) == 0
+        ), "Map shows trucks with low utilization but selected medium utilization"
+
+        medium_util_trucks = len(
+            page.query_selector_all('div[class*="utilization-medium"]')
+        )
+        truck_count -= medium_util_trucks
+
+        fleet.all_filters().click()
+        all_filters.medium_utilization_filter().click()
+        all_filters.high_utilization_filter().click()
+        all_filters.apply().click()
+        all_filters.close_all_filters().click()
+
+        page.wait_for_timeout(10000)
+
+        assert (
+            len(page.query_selector_all('div[class*="utilization-medium"]')) == 0
+        ), "Map shows trucks with medium utilization but selected high utilization"
+        assert (
+            len(page.query_selector_all('div[class*="utilization-low"]')) == 0
+        ), "Map shows trucks with low utilization but selected high utilization"
+
+        high_util_trucks = len(
+            page.query_selector_all('div[class*="utilization-high"]')
+        )
+        truck_count -= high_util_trucks
+
+        fleet.all_filters().click()
+        all_filters.high_utilization_filter().click()
+        all_filters.apply().click()
+        all_filters.close_all_filters().click()
+
+        page.wait_for_timeout(5000)
+
+        total_truck_count = fleet.truck_count()
+
+        assert (
+            truck_count == 0
+        ), f"Wrong utilization filtering. There is {total_truck_count} trucks. On map found {low_util_trucks} trucks with low utilization, {medium_util_trucks} with medium utlization and {high_util_trucks} with high utilization. "
 
