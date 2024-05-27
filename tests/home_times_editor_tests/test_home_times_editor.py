@@ -1,3 +1,4 @@
+import pytest
 from pages.home_times_editor import *
 import logging
 from dateutil import parser
@@ -9,6 +10,7 @@ LOGGER = logging.getLogger(__name__)
 
 class TestHomeTimesEditor:
 
+    @pytest.mark.test_case_id("14069")
     def test_left_value(self, page):
         """
         TC - 14069

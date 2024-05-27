@@ -131,3 +131,35 @@ class FreightAllFilters(BasePage):
 
     def max_length_of_haul(self):
         return self.page.get_by_test_id(self.max_length_of_haul_id)
+
+
+class LocationTab(FreightPage):
+
+    def __init__(self, page):
+        super().__init__(page)
+        self.location_id = (
+            '[class="MuiTypography-root MuiTypography-caption location css-f75aaf"]'
+        )
+        self.location_name_id = (
+            '[class="MuiTypography-root MuiTypography-h5 name css-1c5cmaw"]'
+        )
+        self.coordinates_id = (
+            '[class="MuiTypography-root MuiTypography-body1 gps css-199k6pb"]'
+        )
+        self.hours_of_operation_id = "div.event-container > div.location-details > div:nth-child(1) > div.property-value.bold"
+        self.location_type_id = "div.event-container > div.location-details > div:nth-child(2) > div.property-value.bold"
+
+    def location(self):
+        return self.page.locator(self.location_id)
+
+    def location_name(self):
+        return self.page.locator(self.location_name_id)
+
+    def coordinates(self):
+        return self.page.locator(self.coordinates_id)
+
+    def hours_of_operation(self):
+        return self.page.locator(self.hours_of_operation_id)
+
+    def location_type(self):
+        return self.page.locator(self.location_type_id)
