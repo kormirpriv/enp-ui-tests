@@ -23,6 +23,7 @@ on:
           - freight
           - fleet
           - track_and_trace
+          - home_times_editor
 
 jobs:
   run_tests:

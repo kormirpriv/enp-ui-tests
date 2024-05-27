@@ -3,3 +3,6 @@ pytest==7.4.4
 pytest-asyncio==0.23.3
 pytest-xdist==3.5.0
 pytest-playwright-snapshot==1.0
+pillow~=10.2.0
+pytz~=2024.1
+python-dateutil~=2.9.0.post0
