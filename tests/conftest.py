@@ -51,8 +51,11 @@ def page(browser, env, username, password, url):
         page.get_by_placeholder("Password").click()
         page.get_by_placeholder("Password").fill(password)
         page.get_by_role("button", name="Sign in").click()
-        while page.locator('[class="loading MuiBox-root css-0"]').is_visible():
+
+        i = 0
+        while page.get_by_test_id("loading-in-progress_popup").is_visible() and i < 20:
             page.wait_for_timeout(3000)
+            i += 1
         yield page
         page.close()
     else:

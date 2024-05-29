@@ -31,14 +31,13 @@ class FleetPage(BasePage):
         self.close_button_id = "header_button_close"
         self.truck_pins_list_id = "div.icon.truck-map-pin-icon.with-truck"
         self.leaflet_pane = '[class="leaflet-pane leaflet-marker-pane"]'
-        self.legend_button_id = ".leaflet-control > .MuiButtonBase-root"
-        self.legend_tab_id = '[class="css-0 MuiPopper-root"]'
+        self.legend_button_id = "legend_button"
+        self.legend_tab_id = "legend-popup"
         self.is_critical_button_id = "header_button_is-critical"
-        self.loading_monit_id = '[class="loading MuiBox-root css-0"]'
-        self.compare_button_id = (
-            "#truck-details-wrapper > div.MuiStack-root.css-fl5olt > div > button"
-        )
+        self.loading_monit_id = "loading-in-progress_popup"
+        self.compare_button_id = "fleet-list_compare_button"
         self.carriers_button_id = "header_button_carriers"
+        self.comparison_truck_id = "fleet-list_truck_comparison_truck-name_label"
 
     def fleet_button(self):
         return self.page.get_by_test_id(self.fleet_button_id)
@@ -46,6 +45,7 @@ class FleetPage(BasePage):
     def fleet_list(self):
         element_ = self.page.get_by_test_id(self.truck_list_test_id)
         fleet_list = element_.locator(".title").all()
+        self.page.wait_for_timeout(5000)
         return fleet_list
 
     def truck_count(self):
@@ -83,12 +83,10 @@ class FleetPage(BasePage):
         )
 
     def legend_button(self):
-        return self.page.locator(self.legend_button_id)
+        return self.page.get_by_test_id(self.legend_button_id)
 
     def legend_tab(self):
-        return self.page.locator(
-            '[class ="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation1 css-4hx2e1"]'
-        )
+        return self.page.get_by_test_id(self.legend_tab_id)
 
     def freight(self):
         return self.page.get_by_role("button", name="Freight", exact=True)
@@ -100,10 +98,10 @@ class FleetPage(BasePage):
         return self.page.get_by_test_id(self.is_critical_button_id)
 
     def loading_monit(self):
-        return self.page.locator(self.loading_monit_id)
+        return self.page.get_by_test_id(self.loading_monit_id)
 
     def compare(self):
-        return self.page.locator(self.compare_button_id)
+        return self.page.get_by_test_id(self.compare_button_id)
 
     def accept_comparison(self):
         return self.page.get_by_role("button", name="Accept")
@@ -126,6 +124,9 @@ class FleetPage(BasePage):
     def carrier(self):
         return self.page.get_by_test_id(self.carriers_button_id)
 
+    def comparison_trucks(self):
+        return self.page.get_by_test_id(self.comparison_truck_id).all()
+
 
 class AssignmentTable(FleetPage):
 
@@ -136,7 +137,7 @@ class AssignmentTable(FleetPage):
         self.no_assignment_id = "manifest-list-modal_label_no-assignments"
         self.actual_assignment_id = "assignment-actual"
         self.current_assignment_id = "assignment-current"
-        self.set_current_button = '[class="MuiButtonBase-root MuiIconButton-root MuiIconButton-sizeMedium b-set-current css-1r35g39"]'
+        self.set_current_button = "assignment-table_mark-as-current_button"
         self.optimal_assignment_id = "assignment-optimal"
 
     def assignment_table(self):
@@ -159,7 +160,7 @@ class AssignmentTable(FleetPage):
         return self.page.get_by_test_id(self.optimal_assignment_id)
 
     def set_as_current(self):
-        return self.page.locator(self.set_current_button)
+        return self.page.get_by_test_id(self.set_current_button)
 
     def confirm(self):
         return self.page.get_by_text("Confirm")

@@ -19,7 +19,7 @@ class TestsLogin:
         And: Fleet view should appear
 
         """
-        #logging.info(f"test_login")
+        # logging.info(f"test_login")
 
         page_ = browser.new_page()
         page_.goto(url)
@@ -35,15 +35,18 @@ class TestsLogin:
 
         login_page.login(username, password)
 
-        page_.wait_for_timeout(5000)
+        page_.wait_for_timeout(20000)
 
         i = 0
-        while page_.locator('[class="loading MuiBox-root css-0"]').is_visible() and i != 20:
+        while (
+            page_.locator('[class="loading MuiBox-root css-0"]').is_visible()
+            and i != 20
+        ):
             page_.wait_for_timeout(3000)
             i += 1
 
         assert (
-                not page_.get_by_text("We can't seem to find your").is_visible()
-                and page_.get_by_test_id("truck-list-container").is_visible()
+            not page_.get_by_text("We can't seem to find your").is_visible()
+            and page_.get_by_test_id("truck-list-container").is_visible()
         ), "User not logged in"
         page_.wait_for_timeout(5000)

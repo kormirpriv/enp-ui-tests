@@ -16,4 +16,8 @@
 It is possible to run only selected tests:
 >  pytest -q --env=True --username= --password= --url=https://test.actnx.enru.io/ -k selected_test tests\selected_directory
 
+#### Some tests use visual assertions. Screenshots used for such assertions are in __snapshots__ directories. 
+In order to update such screenshots, you need to run specific test that use such screenshots with flag
+> --update-snapshots 
 
+GH actions run on Linux, so those screenshots must be taken on linux or on WSL.

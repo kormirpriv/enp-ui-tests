@@ -6,18 +6,22 @@ class BasePage(Page):
         super().__init__(page)
         self.page = page
         self.side_menu_id = '[class="sidebar--menu"]'
+        self.fleet_button_id = "main-menu_fleet_button"
+        self.track_and_trace_button_id = "main-menu_track-and-trace_button"
+        self.freight_button_id = "main-menu_freight_button"
+        self.external_freight_id = "main-menu_external-freight_button"
 
     def track_and_trace(self):
-        return self.page.get_by_role("button", name="Track & Trace")
+        return self.page.get_by_test_id(self.track_and_trace_button_id)
 
     def fleet(self):
-        return self.page.get_by_role("button", name="Fleet", exact=True)
+        return self.page.get_by_test_id(self.fleet_button_id)
 
     def freight(self):
-        return self.page.get_by_role("button", name="Freight", exact=True)
+        return self.page.get_by_test_id(self.freight_button_id)
 
     def external_freight(self):
-        return self.page.get_by_role("button", name="External Freight")
+        return self.page.get_by_test_id(self.external_freight_id)
 
     def side_menu_bar(self):
         return self.page.locator(self.side_menu_id)

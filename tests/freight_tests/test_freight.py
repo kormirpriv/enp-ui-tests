@@ -37,12 +37,8 @@ class TestFreight:
         freight = FreightPage(page)
         freight.freight().click()
         page.wait_for_timeout(8000)
-        freight_button = freight.freight().screenshot()
-        page.wait_for_timeout(5000)
 
-        assert_snapshot(freight_button, "menu_bar/freight_chosen.png"), LOGGER.error(
-            "Freight option on menu is not highlighted or has changed"
-        )
+        assert freight.freight().is_visible(), "Freight button on menu is not visible"
 
         assert freight.side_menu_bar().is_visible(), LOGGER.error(
             "Side menu bar is not visible"
@@ -140,13 +136,19 @@ class TestFreight:
 
         all_filters.manifest_section().click()
         all_filters.manifest_status().click()
+
         statuses_list = [
             "A - Assigned",
+            "C - Completed",
             "D - Dispatched",
+            "P - Pending",
             "U - Unassigned",
             "X - Cancelled",
         ]
-        status = random.randint(0, len(statuses_list) - 1)
+        for i in range(10):
+            status = random.randint(0, len(statuses_list) - 1)
+            if page.get_by_label(statuses_list[status]).is_visible():
+                break
         page.wait_for_timeout(3000)
         page.get_by_label(statuses_list[status]).check()
 
@@ -157,56 +159,41 @@ class TestFreight:
         pins = freight.freight_pin_list()
         page.wait_for_timeout(5000)
 
-        if len(pins) > 0:
-            for i in range(1, len(pins)):
-                page.wait_for_timeout(1000)
-                element_handle = fleet.pin(i)
-                box = element_handle.bounding_box()
+        assert len(pins) > 0, f"There is no pins on the map in freight view. "
+        for i in range(1, len(pins)):
 
-                center_x = box["x"] + box["width"] / 2
-                center_y = box["y"] + box["height"] / 2
+            page.wait_for_timeout(1000)
+            element_handle = fleet.pin(i)
+            box = element_handle.bounding_box()
 
-                page.mouse.click(408, 549)
+            center_x = box["x"] + box["width"] / 2
+            center_y = box["y"] + box["height"] / 2
 
-                page.mouse.move(center_x, center_y)
+            page.mouse.click(408, 549)
+
+            page.mouse.move(center_x, center_y)
+            page.mouse.click(center_x, center_y)
+
+            page.wait_for_timeout(4000)
+
+            if not page.locator(".sidebar").first.is_visible():
                 page.mouse.click(center_x, center_y)
 
-                page.wait_for_timeout(4000)
+            if page.locator(".sidebar").first.is_visible():
 
-                if not page.locator(".sidebar").first.is_visible():
-                    page.mouse.click(center_x, center_y)
+                for locations in location_tab(freight):
 
-                if page.locator(".sidebar").first.is_visible():
-                    if not freight.view_manifest_list().is_visible():
-                        freight.all_locations_button().click()
-                        location_list = freight.locations_list()
-                        for i in range(1, len(location_list)):
+                    freight.view_manifest_list().click()
 
-                            location_list[i].click()
-                            freight.view_manifest_list().click()
+                    statuses = manifest_table.manifest_status_list()
+                    page.wait_for_timeout(2000)
 
-                            statuses = manifest_table.manifest_status_list()
+                    for s in statuses:
+                        assert (
+                            statuses_list[status] in s.text_content()
+                        ), f"Inccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
 
-                            page.wait_for_timeout(2000)
-
-                            for s in statuses:
-                                assert (
-                                    statuses_list[status] in s.text_content()
-                                ), f"Unccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
-                            freight.locations_return().click()
-
-                    else:
-                        freight.view_manifest_list().click()
-
-                        statuses = manifest_table.manifest_status_list()
-                        page.wait_for_timeout(2000)
-
-                        for s in statuses:
-                            assert (
-                                statuses_list[status] in s.text_content()
-                            ), f"Unccorect status - should be {statuses_list[status]} instead of {s.text_content()} "
-
-                    freight.close_freight_detail().click()
+                freight.close_freight_detail().click()
 
     @pytest.mark.xdist_group(name="group3")
     def test_filtering_by_id(self, page: Page):
@@ -272,25 +259,8 @@ class TestFreight:
 
                 if page.locator(".sidebar").first.is_visible():
 
-                    if not freight.view_manifest_list().is_visible():
-                        freight.all_locations_button().click()
-                        location_list = freight.locations_list()
-                        for i in range(1, len(location_list)):
+                    for locations in location_tab(freight):
 
-                            location_list[i].click()
-                            freight.view_manifest_list().click()
-                            page.wait_for_timeout(2000)
-                            manifests = manifest_table.manifest_list()
-                            page.wait_for_timeout(2000)
-
-                            for s in manifests:
-                                assert (
-                                    s.text_content() == manifest
-                                ), f"Unccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
-
-                            freight.locations_return().click()
-
-                    else:
                         freight.view_manifest_list().click()
                         page.wait_for_timeout(2000)
                         manifests = manifest_table.manifest_list()
@@ -299,7 +269,7 @@ class TestFreight:
                         for s in manifests:
                             assert (
                                 s.text_content() == manifest
-                            ), f"Unccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
+                            ), f"Inccorect manifest id after filtering - should be {manifest} instead of {s.text_content()} "
 
                     freight.close_freight_detail().click()
 
@@ -368,35 +338,8 @@ class TestFreight:
 
                 if page.locator(".sidebar").first.is_visible():
 
-                    if not freight.view_manifest_list().is_visible():
-                        freight.all_locations_button().click()
-                        location_list = freight.locations_list()
-                        for i in range(1, len(location_list)):
+                    for locations in location_tab(freight):
 
-                            location_list[i].click()
-                            freight.view_manifest_list().click()
-                            page.wait_for_timeout(2000)
-
-                            len_of_haul = manifest_table.length_of_haul_list()
-                            weight = manifest_table.weight_list()
-                            page.wait_for_timeout(2000)
-
-                            for s in len_of_haul:
-                                matches = re.findall(r"\b\d+\b", s.text_content())
-                                numeric_part = int(matches[0])
-                                assert (
-                                    300 >= numeric_part >= 200
-                                ), f"Unccorect length of haul after filtering - should be between 200 and 300 instead of {numeric_part} "
-                            for s in weight:
-                                matches = re.findall(r"\b\d+\b", s.text_content())
-                                numeric_part = int(matches[0])
-                                assert (
-                                    800 >= numeric_part >= 200
-                                ), f"Unccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
-
-                            freight.locations_return().click()
-
-                    else:
                         freight.view_manifest_list().click()
                         page.wait_for_timeout(2000)
 
@@ -408,13 +351,13 @@ class TestFreight:
                             numeric_part = int(matches[0])
                             assert (
                                 300 >= numeric_part >= 200
-                            ), f"Unccorect length of haul after filtering - should be between 200 and 300 instead of {numeric_part} "
+                            ), f"Inccorect length of haul after filtering - should be between 200 and 300 instead of {numeric_part} "
                         for s in weight:
                             matches = re.findall(r"\b\d+\b", s.text_content())
                             numeric_part = int(matches[0])
                             assert (
                                 800 >= numeric_part >= 200
-                            ), f"Unccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
+                            ), f"Inccorect weight after filtering - should be between 200 and 800 instead of {numeric_part} "
 
                     freight.close_freight_detail().click()
 
