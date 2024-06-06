@@ -1,5 +1,6 @@
 from pages.login_page import *
 import logging
+import pytest
 from tests.conftest import browser
 
 LOGGER = logging.getLogger(__name__)
@@ -7,6 +8,7 @@ LOGGER = logging.getLogger(__name__)
 
 class TestsLogin:
 
+    @pytest.mark.test_case_id("14006")
     def test_login(self, browser, url, username, password):
         """
         TC-14006

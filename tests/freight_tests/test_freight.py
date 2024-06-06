@@ -23,6 +23,7 @@ def location_tab(freight):
 
 
 class TestFreight:
+    @pytest.mark.test_case_id("15265")
     def test_freight_view(self, page, assert_snapshot):
         """
         TC - 15265
@@ -61,6 +62,7 @@ class TestFreight:
             "Missing cancelled loads tab in Loads list."
         )
 
+    @pytest.mark.test_case_id("7910")
     @pytest.mark.xdist_group(name="group1")
     def test_freight_list_filtering(self, page: Page):
         """
@@ -114,6 +116,7 @@ class TestFreight:
             all_filters.apply().click()
             all_filters.close_all_filters().click()
 
+    @pytest.mark.test_case_id("13651")
     @pytest.mark.xdist_group(name="group2")
     def test_filtering_by_status(self, page: Page):
         """
@@ -195,6 +198,7 @@ class TestFreight:
 
                 freight.close_freight_detail().click()
 
+    @pytest.mark.test_case_id("13652")
     @pytest.mark.xdist_group(name="group3")
     def test_filtering_by_id(self, page: Page):
         """
@@ -273,6 +277,7 @@ class TestFreight:
 
                     freight.close_freight_detail().click()
 
+    @pytest.mark.test_case_id("13653")
     @pytest.mark.xdist_group(name="group1")
     def test_filtering_by_weight_length(self, page: Page):
         """

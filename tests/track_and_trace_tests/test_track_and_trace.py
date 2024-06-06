@@ -1,9 +1,10 @@
 from pages.track_and_trace import *
 import logging
+import pytest
 
 LOGGER = logging.getLogger(__name__)
 
-
+@pytest.mark.test_case_id("15325")
 def test_track_and_trace_view(page, assert_snapshot):
     """
     TC - 15325

@@ -40,5 +40,11 @@ jobs:
         run: |
           pytest --log-cli-level=INFO -q --env=True --username="${{ vars.UI_TEST_USER_NAME }}" --password="${{  inputs.environment == 'Pre-production' && secrets.UI_USER_PREPROD_PASSWORD || secrets.UI_USER_TEST_PASSWORD  }}" \
                           --url="https://${{ (inputs.environment == 'Testing' || inputs.environment == '')  && 'test.' || '' }}actnx.enru.io/" \
+                          --service-url="https://dev.azure.com/lschq/LSC-Logistics-Optimization/_apis/testplan/Plans/" \
+                          --client-id=${{ vars.AZURE_BOARDS_SPN_CLIENT_ID }} \
+                          --tenant-id=${{ secrets.AZURE_TENANT_ID }} \
+                          --client-secret=${{ secrets.AZURE_BOARDS_SPN_CLIENT_SECRET }} \
+                          --client-scope="499b84ac-1321-427f-aa17-267ca6975798/.default" \
+                          --update-azure
                           tests/${{ (inputs.test-type == 'all' || inputs.test-type == '' ) && ' ' || format('{0}_tests', inputs.test-type) }} \
                           -s -n auto

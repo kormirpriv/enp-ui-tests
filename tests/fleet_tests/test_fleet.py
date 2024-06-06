@@ -98,6 +98,7 @@ def check_visibility(self, popup):
 
 class TestFleet:
     @pytest.mark.xdist_group(name="group1")
+    @pytest.mark.test_case_id("9285")
     def test_items_on_list(self, page: Page):
         """
         TC-9285
@@ -137,6 +138,7 @@ class TestFleet:
             truck_count == i
         ), "Number of items on Fleet list does not match truck-list-count-label"
 
+    @pytest.mark.test_case_id("10525")
     @pytest.mark.xdist_group(name="group2")
     def test_run_assignment(self, page: Page):
         """
@@ -212,6 +214,7 @@ class TestFleet:
             page.wait_for_timeout(4000)
             fleet.get_by_label(carrier).uncheck()
 
+    @pytest.mark.test_case_id("9263")
     @pytest.mark.xdist_group(name="group3")
     def test_pin_on_map(self, page: Page):
         """
@@ -274,6 +277,7 @@ class TestFleet:
             page.wait_for_timeout(2000)
             page.mouse.click(100, 600)
 
+    @pytest.mark.test_case_id("13729")
     @pytest.mark.xdist_group(name="group2")
     def test_legend_icons(self, page, assert_snapshot):
         """
@@ -418,6 +422,7 @@ class TestFleet:
                     ), f"There is no marked as critical shipments in the lists of shipemnts. Trcuk {truck_id} "
                     break
 
+    @pytest.mark.test_case_id("12817")
     def test_comparison_view(self, page):
         """
         TC - 12817
@@ -504,6 +509,7 @@ class TestFleet:
                     "3"
                 ), f"The number of selected utilization filters is not correct. Should be 0."
 
+    @pytest.mark.test_case_id("14041")
     def test_carrier_filter(self, page):
         """
         TC - 14041
@@ -525,6 +531,7 @@ class TestFleet:
             "Salem is not visible in Carrier filter!"
         )
 
+    @pytest.mark.test_case_id("15265")
     def test_fleet_view(self, page, assert_snapshot):
         """
         TC - 15265
@@ -553,6 +560,7 @@ class TestFleet:
             "There  is no trucks on fleet list."
         )
 
+    @pytest.mark.test_case_id("14264")
     def test_pagination(self, page):
         """
         TC - 14264

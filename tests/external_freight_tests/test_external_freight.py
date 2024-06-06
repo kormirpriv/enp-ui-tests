@@ -1,10 +1,13 @@
 from pages.external_freight_page import *
 import logging
+import pytest
 
 LOGGER = logging.getLogger(__name__)
 
 
 class TestExternalFreight:
+
+    @pytest.mark.test_case_id("15278")
     def test_external_freight_view(self, page, assert_snapshot):
         """
         TC - 15278
