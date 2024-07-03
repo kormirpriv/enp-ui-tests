@@ -3,10 +3,11 @@ from playwright.sync_api import Page
 from pages.base_page import BasePage
 
 
-class FleetPage(BasePage):
+class FleetPage:
 
-    def __init__(self, page):
-        super().__init__(page)
+    def __init__(self, page: Page):
+        # super().__init__(page)
+        self.page = page
         self.layers_panel_fleet_button = None
         self.layers_panel_freight_button = None
         self.layers_panel_external_freight_button = None
@@ -38,6 +39,9 @@ class FleetPage(BasePage):
         self.compare_button_id = "fleet-list_compare_button"
         self.carriers_button_id = "header_button_carriers"
         self.comparison_truck_id = "fleet-list_truck_comparison_truck-name_label"
+
+    def __getattr__(self, name):
+        return getattr(self.page, name)
 
     def fleet_button(self):
         return self.page.get_by_test_id(self.fleet_button_id)

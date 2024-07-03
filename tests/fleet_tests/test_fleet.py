@@ -1,3 +1,5 @@
+from time import sleep
+
 import pytest
 import random
 from pages.fleet_page import *
@@ -170,7 +172,6 @@ class TestFleet:
             truck.click()
 
             for i in range(3, 8):
-
                 run_assignment.run_assignment().click()
                 page.get_by_test_id(
                     f"header_button_run-assignments_next-day-{i}"
@@ -330,7 +331,6 @@ class TestFleet:
             assert len(fleet.fleet_list()) > 0, "No trucks for selected carrier"
 
             if len(fleet.fleet_list()) > 0:
-
                 list_gen = fleet_list(page)
                 fleet = FleetPage(page)
                 page.wait_for_timeout(10000)
@@ -398,7 +398,6 @@ class TestFleet:
         if critical_truck_id != "":
             list_gen = fleet_list(page)
             for truck_id in list_gen:
-
                 if truck_id == critical_truck_id:
                     page.get_by_text(truck_id).first.click()
 
@@ -453,7 +452,7 @@ class TestFleet:
         page.mouse.click(center_x, center_y)
 
         page.wait_for_timeout(5000)
-        if not page.locator('#truck-details-wrapper').is_visible():
+        if not page.locator("#truck-details-wrapper").is_visible():
             element_handle.click()
 
         page.wait_for_timeout(5000)
@@ -481,7 +480,6 @@ class TestFleet:
         ), f"Incorrect compared truck id. Should be {truck_id_second} instead of {truck_ids[1].text_content()}."
 
         for i in range(10):
-
             fleet.high_utilization_filter().click()
 
             assert (
@@ -515,21 +513,42 @@ class TestFleet:
         TC - 14041
         Given: The user is logged in
         When: The User clicks on carrier filter button
-        THEN: The list with all available carriers will be shown: Christenson, Enru, Frasier, Hogan and Salem
+        THEN: The list with all available carriers will be shown: Christenson, Hogan and Salem
+        AND: Usage of filter shows only selected truck from given fleet
         """
 
         fleet = FleetPage(page)
         fleet.carrier().click()
-
         assert fleet.get_by_label("Christenson").is_visible(), LOGGER.error(
             "Christenson is not visible in Carrier filter!"
         )
+
         assert fleet.get_by_label("Hogan").is_visible(), LOGGER.error(
             "Hogan is not visible in Carrier filter!"
         )
         assert fleet.get_by_label("Salem").is_visible(), LOGGER.error(
             "Salem is not visible in Carrier filter!"
         )
+        fleet.get_by_test_id(test_id="header_button_carriers_button_reset").click()
+        truck_counter = fleet.truck_count()
+        counter = 0
+        for fleet_name in ["Christenson", "Hogan", "Salem"]:
+            fleet.carrier().click()
+            fleet.get_by_label(fleet_name).click()
+            fleet.get_by_test_id(test_id="header_button_carriers_button_apply").click()
+            sleep(5)
+            counter += fleet.truck_count()
+            carriers_on_page = fleet.get_by_test_id(
+                "fleet-list_label_carrier"
+            ).all_text_contents()
+            assert all(
+                carrier == fleet_name for carrier in carriers_on_page
+            ), f"Unexpected fleet name on the truck list: {carriers_on_page}, Expected only: {fleet_name}"
+            fleet.carrier().click()
+            fleet.get_by_test_id(test_id="header_button_carriers_button_reset").click()
+        assert (
+            truck_counter == counter
+        ), "Summarized numer of trucks available for given fleet filter does not match to all trucks"
 
     @pytest.mark.test_case_id("15265")
     def test_fleet_view(self, page, assert_snapshot):
@@ -542,8 +561,7 @@ class TestFleet:
 
         fleet = FleetPage(page)
         page.wait_for_timeout(30000)
-        fleet_button = fleet.fleet_button().screenshot(
-        )
+        fleet_button = fleet.fleet_button().screenshot()
         page.wait_for_timeout(8000)
 
         assert fleet.fleet_button().is_visible(), "Fleet button on menu is not visible"
@@ -588,7 +606,6 @@ class TestFleet:
             ), f"Truck can only have at most one actual assignment, but found {len(assignments)}."
 
             if len(assignments) > 0:
-
                 manifests = assignments[0].locator('[class="mnfst"]').all()
                 page.wait_for_timeout(3000)
 
